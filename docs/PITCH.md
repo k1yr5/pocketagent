@@ -63,7 +63,7 @@ Do not claim end-to-end encryption or a relay network: pocketagent connects your
 
 ## Asset pairings
 
-- **Banner:** `assets/banner.svg` — tagline, wordmark, chips, QR card, phone in sim mode.
-- **Social preview:** `assets/social-preview.svg` — 1280×640 card for GitHub and Open Graph.
-- **Logo lockup:** `assets/logo.svg` — mark, wordmark and tagline.
-- **Phone mockup:** `assets/phone-frame.svg` — standalone product shot for posts and slides.
+- **Banner:** `assets/banner.svg` — 1280×320 matte charcoal banner with the mint prompt mark, wordmark, "Your coding agents in your pocket.", the `pocketagent serve` command and a terminal preview.
+- **Social preview:** `assets/social-preview.svg` — 1280×640 card with the wordmark, the two-line couch tagline, product summary, terminal + QR pairing block and footer.
+- **Logo lockup:** `assets/logo.svg` — prompt mark, wordmark and "Your coding agents in your pocket." on matte charcoal.
+- **Phone mockup:** `assets/phone-frame.svg` — standalone charcoal/mint phone view of a sim session with a queued prompt and composer.

@@ -27,6 +27,8 @@ pocketagent serve --agent sim --sim-delay 450 --bind 100.x.y.z
 
 Replace `100.x.y.z` with your Tailscale IP (`--host` instead of `--bind …` works on trusted LAN).
 
+**Note on the banner art:** `assets/banner.svg` shows `npx pocketagent serve`. pocketagent is not published to npm yet, so on camera and in your captions use the source install (`npm install && npm run build && npm link`). If the package is published before you record, put the `npx` line back in the end card.
+
 **Text you will type on the phone:**
 
 - Session name: `greet: excited option`
@@ -39,7 +41,7 @@ Replace `100.x.y.z` with your Tailscale IP (`--host` instead of `--bind …` wor
 
 | Time | Visual | Action on screen | Caption / voiceover |
 | --- | --- | --- | --- |
-| **0:00–0:04** | Hook card: `assets/banner.svg` (or a dark gradient with the logo mark from `assets/logo.svg`), subtle zoom-in. | Cut to banner. | **VO:** "Your agent is at the desk. You are on the couch." **Caption:** *pocketagent — remote control for coding agents.* |
+| **0:00–0:04** | Hook card: `assets/banner.svg` (matte charcoal banner with the mint prompt mark, wordmark, command block and terminal preview), subtle zoom-in; optionally overlay the couch tagline. | Cut to banner. | **VO:** "Your agent is at the desk. You are on the couch." **Caption:** *pocketagent — remote control for coding agents.* |
 | **0:04–0:09** | PC terminal, dark, large font. | Type and run `pocketagent serve --agent sim --sim-delay 450 --bind 100.x.y.z`. Banner appears with agent, workdir, **QR code**, URL and token. Hold 2 seconds on the QR. | **Caption:** *One command. One QR code. No app, no account.* |
 | **0:09–0:13** | Cut to mirrored phone (use `assets/phone-frame.svg` as an overlay/background if you like). | Camera app scans the QR → Chrome opens `http://100.x.y.z:8787/?token=…` → URL bar visibly drops `?token=…` → Sessions screen shows **No sessions yet**. | **Caption:** *Scan. Paired. The token is saved and stripped from the URL.* |
 | **0:13–0:16** | Phone: Sessions screen → bottom sheet. | Tap **+ New session**. The sheet already shows **Sim · built-in demo (no key needed)**. Type name `greet: excited option`. Tap **Start agent**. Session view opens (`ready`). | **Caption:** *Sim mode: zero setup, zero API key.* |
@@ -73,7 +75,7 @@ Replace `100.x.y.z` with your Tailscale IP (`--host` instead of `--bind …` wor
 - **Highlight:** subtle rounded outline or soft glow around the Send button, the pending row, the Stop button and the Diff tab when they are used.
 - **Captions:** burn in bold sans-serif captions near the lower third on phone shots; keep the top status pill visible. Provide an SRT with the same lines for muted autoplay.
 - **Audio:** if you add music, keep it low under the sim "typing" ambience; a single satisfying click on Send / Stop is enough. A spoken VO is optional; the captions carry the story.
-- **Brand assets:** hook and end card from `assets/banner.svg`; vertical cover from `assets/social-preview.svg` cropped to 1080×1920, or `assets/phone-frame.svg` over a dark gradient with the tagline "Your agent is at the desk. You are on the couch."
+- **Brand assets:** hook and end card from `assets/banner.svg` (flat matte charcoal with the mint accent, matching the real app UI); vertical cover from `assets/social-preview.svg` cropped to 1080×1920, or `assets/phone-frame.svg` (charcoal/mint phone view) over a charcoal background with the tagline "Your agent is at the desk. You are on the couch."
 - **Export:** H.264 MP4, 1080p (or 1080×1920), 30 fps, AAC audio, captions burned in + `.srt` sidecar.
 
 ---
@@ -104,4 +106,4 @@ Replace `100.x.y.z` with your Tailscale IP (`--host` instead of `--bind …` wor
 
 **Hashtags (optional, pick 3–4):** `#codingagents` `#claudecode` `#codex` `#selfhosted` `#tailscale` `#pwa` `#devtools`
 
-**Alt text for the video thumbnail:** Dark blue-to-violet banner with the wordmark "pocketagent" and the tagline "Your agent is at the desk. You are on the couch.", beside a phone showing a terminal streaming an agent session.
+**Alt text for the video thumbnail:** Matte charcoal banner with a mint prompt mark and the wordmark "pocketagent", the tagline "Your coding agents in your pocket.", and a terminal preview, beside a phone showing a terminal streaming an agent session.
