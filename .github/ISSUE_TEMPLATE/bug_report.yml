@@ -1,0 +1,138 @@
+name: Bug report
+description: Something in pocketagent, the PWA, or an agent session is broken or behaves unexpectedly.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. A small, reproducible report gets fixed much faster.
+
+        - **Security problems:** do not file them here. Follow `SECURITY.md` in the repository root instead.
+        - **Redact everything:** pairing tokens (`?token=...`), API keys, private source code and personal paths. Logs and QR screenshots often contain tokens.
+        - **Agent CLI failures:** run the exact agent command manually in the same folder once. If it fails there too, the problem is in that CLI or its flags, not in pocketagent — mention what the CLI printed.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight checks
+      options:
+        - label: I searched existing issues and this has not been reported yet.
+          required: true
+        - label: I removed tokens, API keys and private code from everything I pasted below.
+          required: true
+        - label: The bug still happens with `--agent sim` (when it is not specific to an external agent CLI).
+          required: false
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen instead.
+      placeholder: "When I ... I expected ... but instead ..."
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Exact commands, flags and taps. A minimal reproduction is the fastest route to a fix.
+      placeholder: |
+        1. npm run build && node dist/src/cli.js serve --agent sim
+        2. Open the printed URL on ...
+        3. Send the prompt ...
+        4. See ...
+      render: markdown
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of pocketagent is affected?
+      options:
+        - PWA / mobile UI
+        - Server / REST API
+        - SSE stream / live output
+        - Prompt queue / stop
+        - Diff view
+        - QR pairing / authentication
+        - Agent adapter (external CLI agent)
+        - CLI / configuration
+        - Windows support
+        - Docs / extras
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often does it happen?
+      options:
+        - Every time
+        - Often (more than half the time)
+        - Occasionally
+        - Only once / cannot reproduce yet
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: pocketagent version or commit
+      description: Output of `pocketagent --version`, or the git commit you built from.
+      placeholder: "e.g. 0.1.0 or commit abc1234"
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version
+      description: Output of `node --version`. pocketagent requires Node.js 20 or newer.
+      placeholder: "e.g. v20.19.0"
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Host OS and shell
+      placeholder: "e.g. Windows 11 24H2 + PowerShell 7; Ubuntu 24.04 + bash; macOS 15 + zsh"
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agent spec and CLI version (if not `sim`)
+      description: The `--agent` value you used and the output of that CLI's `--version`.
+      placeholder: "e.g. --agent claude, claude 2.1.358"
+  - type: input
+    id: client
+    attributes:
+      label: Phone and browser (for PWA issues)
+      description: Device, OS, browser, and whether it is a browser tab or installed to the home screen.
+      placeholder: "e.g. iPhone 15 / iOS 19 / Safari / installed; Pixel 9 / Android 16 / Chrome / browser tab"
+  - type: dropdown
+    id: network
+    attributes:
+      label: How was the client connected? (for PWA / SSE issues)
+      options:
+        - Not applicable (desktop browser or localhost)
+        - Same LAN over http://<lan-ip>:<port>
+        - Tailscale IP over http://100.x.y.z:<port>
+        - HTTPS through Tailscale Serve or another reverse proxy (--public-url)
+        - Other / not sure
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Server console output, browser console or Network tab errors, and the failing request or SSE response. Redact tokens and secrets.
+      render: text
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots (redacted), workarounds you found, or related issues.
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      options:
+        - label: I am willing to open a pull request with a fix if a maintainer can point me to the right place.
+          required: false

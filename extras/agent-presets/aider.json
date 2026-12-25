@@ -1,0 +1,36 @@
+{
+  "name": "aider",
+  "command": "aider",
+  "args": [
+    "--yes-always",
+    "--no-auto-commits",
+    "--no-gitignore",
+    "--no-pretty",
+    "--no-check-update",
+    "--message"
+  ],
+  "windows_command": "aider.exe",
+  "windows_args": [
+    "--yes-always",
+    "--no-auto-commits",
+    "--no-gitignore",
+    "--no-pretty",
+    "--no-check-update",
+    "--message"
+  ],
+  "stdin_mode": "prompt_arg",
+  "cwd_default": ".",
+  "env_passthrough": [
+    "ANTHROPIC_API_KEY",
+    "OPENAI_API_KEY",
+    "DEEPSEEK_API_KEY",
+    "OPENROUTER_API_KEY",
+    "GEMINI_API_KEY",
+    "OLLAMA_API_BASE",
+    "AIDER_MODEL",
+    "HTTP_PROXY",
+    "HTTPS_PROXY",
+    "NO_PROXY"
+  ],
+  "notes": "Runs `aider --yes-always --no-auto-commits --no-gitignore --no-pretty --no-check-update --message \"<prompt>\"`. `--message` puts aider in one-shot mode: it sends the message, applies the edits and exits. `--yes-always` auto-confirms every confirmation (including shell commands aider proposes to run), and `--no-auto-commits` leaves edits uncommitted so pocketagent's Diff tab shows them; remove `--no-auto-commits` if you want aider to commit each change. `--no-gitignore` stops aider from adding `.aider*` entries to `.gitignore`, `--no-pretty` reduces Rich formatting and ANSI noise, and `--no-check-update` skips the PyPI update check at launch. Aider expects a git repository: run it inside one, or add `--no-git` to work in a plain folder. Select a model with `--model <name>` (or `AIDER_MODEL`); every aider option also has an `AIDER_`-prefixed environment variable (for example `AIDER_MODEL`, `AIDER_AUTO_TEST`). `--message-file <file>` reads the prompt from a file, and `--read <file>` / `--file <file>` add files to the chat. Aider also loads `.aider.conf.yml` and `.env` from the git root, the current directory or your home directory. Windows pip, pipx and uv installs expose `aider.exe` (pipx places it in `%USERPROFILE%\\.local\\bin`; keep that folder on PATH). Aider is not one of pocketagent's built-in agents, so wire this preset as a custom agent command (see `extras/README.md`). Check your installed version's `aider --help`."
+}

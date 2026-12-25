@@ -1,0 +1,18 @@
+{
+  "name": "codex",
+  "command": "codex",
+  "args": ["exec", "--sandbox", "workspace-write", "--skip-git-repo-check"],
+  "windows_command": "codex.cmd",
+  "windows_args": ["exec", "--sandbox", "workspace-write", "--skip-git-repo-check"],
+  "stdin_mode": "prompt_arg",
+  "cwd_default": ".",
+  "env_passthrough": [
+    "OPENAI_API_KEY",
+    "CODEX_API_KEY",
+    "CODEX_HOME",
+    "HTTP_PROXY",
+    "HTTPS_PROXY",
+    "NO_PROXY"
+  ],
+  "notes": "Runs `codex exec --sandbox workspace-write --skip-git-repo-check \"<prompt>\"`. `codex exec` writes progress to stderr and only the final agent message to stdout, so surface stderr in the live log. A plain `codex exec` is read-only; `--sandbox workspace-write` lets Codex edit files inside the working directory, and `--approve-for-me` routes requests that need approval through automatic review. `--sandbox danger-full-access` removes the sandbox and should only be used in a disposable environment. Note: `--full-auto` is no longer supported by current Codex releases (it was removed; older pocketagent builds and blog posts still pass it), so do not add it. `--skip-git-repo-check` lets the run start in folders that are not git repositories; drop it if you want Codex to refuse them. To pass the prompt on stdin instead, replace the prompt argument with `-` (`codex exec ... -`). `--json` emits JSONL events and `-o <file>` / `--output-last-message <file>` also writes the final message to a file. Follow-ups: `codex exec resume --last \"<prompt>\"` or `codex exec resume <SESSION_ID>`. Auth reuses saved `codex login` state in `~/.codex` (or `CODEX_HOME`); in automation prefer `CODEX_API_KEY` over a long-lived `OPENAI_API_KEY`. Windows npm installs provide `codex.cmd` (native installs may provide `codex.exe`; adjust `windows_command`). Check your installed version's `codex exec --help`."
+}

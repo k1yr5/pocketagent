@@ -1,0 +1,48 @@
+{
+  "name": "pocketagent",
+  "version": "0.1.0",
+  "description": "Your coding agents in your pocket — control Claude Code, Codex, OpenCode, Gemini CLI or any CLI agent from your phone over LAN/Tailscale.",
+  "type": "module",
+  "bin": {
+    "pocketagent": "dist/src/cli.js"
+  },
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "files": [
+    "dist/src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/test/ansi.test.js dist/test/agents.test.js dist/test/diff.test.js dist/test/icons.test.js dist/test/session.test.js dist/test/api.test.js dist/test/cli.test.js",
+    "test:only": "node --test dist/test/ansi.test.js dist/test/agents.test.js dist/test/diff.test.js dist/test/icons.test.js dist/test/session.test.js dist/test/api.test.js dist/test/cli.test.js",
+    "start": "node dist/src/cli.js serve --agent sim",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "claude-code",
+    "codex",
+    "opencode",
+    "gemini-cli",
+    "coding-agent",
+    "remote-control",
+    "pwa",
+    "tailscale",
+    "sse",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "qrcode-terminal": "^0.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/qrcode-terminal": "^0.12.2",
+    "typescript": "^7.1.2"
+  }
+}

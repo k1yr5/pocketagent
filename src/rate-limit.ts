@@ -1,0 +1,53 @@
+/** Pure TypeScript rate limiting helpers (no dependencies). */
+
+export interface RateLimitResult {
+  allowed: boolean;
+  limit: number;
+  remaining: number;
+  resetAt: number;
+  retryAfterSec: number;
+}
+
+/** Fixed-window per-key rate limiter (keyed by client IP in the server). */
+export class RateLimiter {
+  readonly max: number;
+  readonly windowMs: number;
+  private readonly buckets = new Map<string, { count: number; resetAt: number }>();
+
+  constructor(max: number, windowMs: number) {
+    this.max = Math.max(1, Math.floor(max));
+    this.windowMs = Math.max(1000, Math.floor(windowMs));
+  }
+
+  consume(key: string, now = Date.now()): RateLimitResult {
+    if (this.buckets.size > 2048) this.prune(now);
+    let bucket = this.buckets.get(key);
+    if (!bucket || bucket.resetAt <= now) {
+      bucket = { count: 0, resetAt: now + this.windowMs };
+      this.buckets.set(key, bucket);
+    }
+    bucket.count += 1;
+    return {
+      allowed: bucket.count <= this.max,
+      limit: this.max,
+      remaining: Math.max(0, this.max - bucket.count),
+      resetAt: bucket.resetAt,
+      retryAfterSec: Math.max(1, Math.ceil((bucket.resetAt - now) / 1000)),
+    };
+  }
+
+  reset(): void {
+    this.buckets.clear();
+  }
+
+  private prune(now: number): void {
+    for (const [key, bucket] of this.buckets) {
+      if (bucket.resetAt <= now) this.buckets.delete(key);
+    }
+  }
+}
+
+export interface RateLimitOptions {
+  max: number;
+  windowMs: number;
+}

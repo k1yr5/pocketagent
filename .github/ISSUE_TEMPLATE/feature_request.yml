@@ -1,0 +1,84 @@
+name: Feature request
+description: Suggest a new capability or an improvement to pocketagent.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping shape pocketagent. Tell us about the problem first — the best solutions often look different from the first idea.
+
+        - Please do not use this form for security issues; follow `SECURITY.md` instead.
+        - Check the README and existing issues first; if a similar request exists, add your use case there instead of opening a duplicate.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight checks
+      options:
+        - label: I searched existing issues and did not find the same request.
+          required: true
+        - label: This request is about pocketagent itself, not a bug in an external agent CLI (use the adapter form for that).
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to do, and what gets in the way today? Concrete stories ("I'm on the bus and want to ...") help more than abstract features.
+      placeholder: "When I am away from my desk I want to ... Today I have to ..."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should pocketagent do? Describe the behaviour you expect on the phone and on the server, including any CLI flags or API shape you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other ways to solve this today (existing flags, custom `--agent` commands, other tools) and why they are not enough.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - PWA / mobile UI
+        - Server / REST API
+        - SSE stream / live output
+        - Prompt queue / stop
+        - Diff view
+        - QR pairing / authentication
+        - Agent adapters / presets
+        - CLI / configuration
+        - Windows support
+        - Docs / extras
+        - New integration
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: How big do you think this is?
+      options:
+        - Small (docs, flag, copy tweak)
+        - Medium (one feature in an existing area)
+        - Large (new subsystem or integration)
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Constraints or security notes
+      description: Does this touch authentication, token handling, shell execution, or data leaving the machine? Anything that should be kept LAN-first or opt-in?
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to implement this and can open a pull request (maintainers will confirm the approach first).
+          required: false
+        - label: I can help test this on a real phone (say which OS/browser in a comment if you can).
+          required: false

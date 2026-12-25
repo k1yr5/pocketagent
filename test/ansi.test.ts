@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { ansiToHtml, escapeHtml, stripAnsi, xterm256ToHex } from '../src/ansi.js';
+
+test('stripAnsi removes SGR, cursor, OSC hyperlink, charset and 8-bit CSI sequences', () => {
+  assert.equal(stripAnsi('\x1b[31mred\x1b[0m plain'), 'red plain');
+  assert.equal(stripAnsi('\x1b]8;;https://example.com\x07link\x1b]8;;\x07'), 'link');
+  assert.equal(stripAnsi('\x1b]0;window title\x1b\\text'), 'text');
+  assert.equal(stripAnsi('\x1b[2K\x1b[1Gprogress'), 'progress');
+  assert.equal(stripAnsi('\x1b(Bhello'), 'hello');
+  assert.equal(stripAnsi('\x1b[38;5;196mx\x1b[0m\x1b[38;2;1;2;3my\x1b[0m'), 'xy');
+  assert.equal(stripAnsi('\x9b31mred\x9b0m'), 'red');
+  assert.equal(stripAnsi('no escapes here'), 'no escapes here');
+  assert.equal(stripAnsi(''), '');
+  assert.equal(stripAnsi('line1\nline2\ttab'), 'line1\nline2\ttab');
+});
+
+test('ansiToHtml converts basic SGR colors into sanitized spans', () => {
+  assert.equal(ansiToHtml('\x1b[31merr\x1b[0m ok'), '<span style="color:#f87171">err</span> ok');
+  assert.equal(ansiToHtml('\x1b[1;92mok\x1b[0m'), '<span style="color:#86efac;font-weight:700">ok</span>');
+  assert.equal(ansiToHtml('\x1b[2mdim\x1b[22m normal'), '<span style="opacity:.65">dim</span> normal');
+  assert.equal(ansiToHtml('\x1b[4;9mboth\x1b[0m'), '<span style="text-decoration:underline line-through">both</span>');
+  assert.equal(
+    ansiToHtml('\x1b[31;44mX\x1b[0m'),
+    '<span style="color:#f87171;background-color:#1e3a8a">X</span>',
+  );
+  assert.equal(ansiToHtml('\x1b[3;7mi\x1b[0m'), '<span style="color:#0b0f14;background-color:#e5e7eb;font-style:italic">i</span>');
+  assert.equal(ansiToHtml('\x1b[38;39mplain'), 'plain');
+});
+
+test('ansiToHtml handles 256-color, truecolor and colon sub-parameters', () => {
+  assert.equal(ansiToHtml('\x1b[38;5;196mX\x1b[0m'), '<span style="color:#ff0000">X</span>');
+  assert.equal(ansiToHtml('\x1b[38;5;9mX\x1b[0m'), '<span style="color:#fca5a5">X</span>');
+  assert.equal(ansiToHtml('\x1b[38;5;16mX\x1b[0m'), '<span style="color:#000000">X</span>');
+  assert.equal(ansiToHtml('\x1b[48;5;232mX\x1b[0m'), '<span style="background-color:#080808">X</span>');
+  assert.equal(ansiToHtml('\x1b[38;2;1;2;3mT\x1b[0m'), '<span style="color:#010203">T</span>');
+  assert.equal(ansiToHtml('\x1b[38:2::10:20:30mC\x1b[0m'), '<span style="color:#0a141e">C</span>');
+  assert.equal(ansiToHtml('\x1b[38:5:196mD\x1b[0m'), '<span style="color:#ff0000">D</span>');
+});
+
+test('ansiToHtml escapes HTML and strips non-SGR control sequences', () => {
+  assert.equal(
+    ansiToHtml('<script>alert("x")</script> & \'y\''),
+    '&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; &#39;y&#39;',
+  );
+  assert.equal(ansiToHtml('\x1b[31m<b>\x1b[0m'), '<span style="color:#f87171">&lt;b&gt;</span>');
+  assert.equal(ansiToHtml('a\x1b[2Kb\x1b]0;title\x07c'), 'abc');
+  assert.equal(ansiToHtml('a\x07b'), 'ab');
+  assert.equal(escapeHtml('&<>"\''), '&amp;&lt;&gt;&quot;&#39;');
+});
+
+test('ansiToHtml keeps style state across text runs and resets on 0 / empty SGR', () => {
+  assert.equal(
+    ansiToHtml('\x1b[32mgreen \x1b[1mbold\x1b[0m plain'),
+    '<span style="color:#4ade80">green </span><span style="color:#4ade80;font-weight:700">bold</span> plain',
+  );
+  assert.equal(ansiToHtml('\x1b[33mopen without reset'), '<span style="color:#fbbf24">open without reset</span>');
+  assert.equal(ansiToHtml('\x1b[mreset'), 'reset');
+  assert.equal(ansiToHtml(''), '');
+});
+
+test('xterm256ToHex maps cube and grayscale ranges', () => {
+  assert.equal(xterm256ToHex(0), '#6b7280');
+  assert.equal(xterm256ToHex(15), '#ffffff');
+  assert.equal(xterm256ToHex(16), '#000000');
+  assert.equal(xterm256ToHex(231), '#ffffff');
+  assert.equal(xterm256ToHex(232), '#080808');
+  assert.equal(xterm256ToHex(255), '#eeeeee');
+  assert.equal(xterm256ToHex(256), undefined);
+  assert.equal(xterm256ToHex(-1), undefined);
+  assert.equal(xterm256ToHex(Number.NaN), undefined);
+});

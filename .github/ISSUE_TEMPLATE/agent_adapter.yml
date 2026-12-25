@@ -1,0 +1,129 @@
+name: Agent adapter or CLI compatibility
+description: Report a CLI coding agent that does not work with pocketagent, or propose flags and a preset for one.
+title: "adapter: "
+labels: ["agent-adapter"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for anything about driving an external coding-agent CLI from pocketagent: a built-in agent whose flags broke, a custom command that misbehaves, or a new agent you want supported.
+
+        Agent CLIs change their flags often. The most useful thing you can include is the **exact command that works in a terminal today** and the version that accepts it. Redact tokens and keys.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight checks
+      options:
+        - label: I ran the agent command manually outside pocketagent and it works (or the failure is pocketagent-specific).
+          required: true
+        - label: I checked `extras/agent-presets/` and `extras/README.md` for an existing preset or override.
+          required: true
+        - label: I removed tokens, API keys and private code from everything I pasted below.
+          required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of report is this?
+      options:
+        - A CLI agent fails or hangs when launched by pocketagent
+        - A built-in agent profile needs updated flags
+        - Request / proposal for a new agent preset
+        - Output parsing or rendering problem (ANSI, JSONL, progress on stderr)
+        - Windows-specific agent launch problem
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: agent-name
+    attributes:
+      label: Agent name
+      placeholder: "e.g. Aider, Claude Code, Codex, OpenCode, Gemini CLI, Cline, other"
+    validations:
+      required: true
+  - type: input
+    id: agent-version
+    attributes:
+      label: Agent CLI version
+      description: Output of the agent's `--version` command, or the package version you installed.
+      placeholder: "e.g. aider 0.86.1; codex-cli 0.xx.0"
+    validations:
+      required: true
+  - type: input
+    id: install
+    attributes:
+      label: How is the agent installed?
+      description: Install method, plus the executable name and path if it differs from the plain command (especially on Windows).
+      placeholder: "e.g. npm -g @scope/pkg → claude.cmd in %APPDATA%\\npm; pipx → %USERPROFILE%\\.local\\bin\\aider.exe"
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Host OS and shell
+      placeholder: "e.g. Windows 11 + PowerShell 7; macOS 15 + zsh; Ubuntu 24.04 + bash"
+    validations:
+      required: true
+  - type: textarea
+    id: working-command
+    attributes:
+      label: Command that works in a terminal
+      description: The exact invocation you run by hand, including the prompt. Say whether the prompt is passed as an argument, piped on stdin, or typed as a line into a long-running process.
+      placeholder: |
+        e.g. aider --yes-always --no-auto-commits --message "fix the failing test"
+        Prompt is passed as an argument; the process applies edits and exits.
+      render: shell
+    validations:
+      required: true
+  - type: dropdown
+    id: stdin-mode
+    attributes:
+      label: How should the prompt reach the agent?
+      description: Pick the mode closest to what the CLI supports.
+      options:
+        - One-shot per prompt, prompt passed as an argument
+        - One-shot per prompt, prompt written to stdin and stdin closed
+        - Long-running process, one prompt per line on stdin
+        - Built-in sim only / not sure
+    validations:
+      required: true
+  - type: textarea
+    id: approval-flags
+    attributes:
+      label: Approval, permission and sandbox flags
+      description: There is no keyboard at the agent's stdin in one-shot mode, so anything that prompts for approval is denied or hangs. Which flags let it edit files or run commands unattended? Note the risk and whether a sandbox is available.
+      placeholder: "e.g. --permission-mode acceptEdits; --sandbox workspace-write; --auto (dangerous)"
+    validations:
+      required: true
+  - type: textarea
+    id: output-format
+    attributes:
+      label: Output behaviour
+      description: What goes to stdout vs stderr, is output streamed or only printed at the end, and does it contain ANSI colours or JSONL events? A few sample lines help.
+      placeholder: "e.g. progress on stderr, final answer on stdout, no JSON unless --json is passed"
+      render: text
+  - type: textarea
+    id: pocketagent-attempt
+    attributes:
+      label: What did you try in pocketagent, and what happened?
+      description: The `--agent` spec or preset JSON you used, plus the status you saw (error, stuck on working, empty output, garbled output ...).
+      placeholder: |
+        --agent "aider --yes-always --message {prompt}"
+        Session shows "Agent exited with code 1" and the log contains ...
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and sample output
+      description: Server console output, the session log, or the raw command output. Redact secrets.
+      render: shell
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      options:
+        - label: I can open a pull request adding or updating a preset in `extras/agent-presets/` (and docs in `extras/README.md`).
+          required: false
+        - label: I checked the agent's `--help` on the version reported above rather than relying on older docs or blog posts.
+          required: true

@@ -1,0 +1,20 @@
+{
+  "name": "claude",
+  "command": "claude",
+  "args": ["-p", "--permission-mode", "acceptEdits", "--output-format", "text"],
+  "windows_command": "claude.exe",
+  "windows_args": ["-p", "--permission-mode", "acceptEdits", "--output-format", "text"],
+  "stdin_mode": "prompt_arg",
+  "cwd_default": ".",
+  "env_passthrough": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_AUTH_TOKEN",
+    "ANTHROPIC_BASE_URL",
+    "CLAUDE_CONFIG_DIR",
+    "CLAUDE_CODE_OAUTH_TOKEN",
+    "HTTP_PROXY",
+    "HTTPS_PROXY",
+    "NO_PROXY"
+  ],
+  "notes": "Runs `claude -p --permission-mode acceptEdits --output-format text \"<prompt>\"` (print mode) and exits when the turn finishes. Print mode has no TTY, so anything that would ask for approval is denied unless a mode or allow rule covers it: `--permission-mode acceptEdits` auto-approves file edits, while other tools stay gated by your settings and `--allowedTools` (for example `--allowedTools \"Bash,Read,Edit\"`). Claude Code 2.1.302+ starts a bare `claude -p` in Manual mode, so keep an explicit mode. On recent builds `--permission-mode auto` (classifier-reviewed actions) is a good hands-off choice; `bypassPermissions` / `--dangerously-skip-permissions` disables checks and belongs only in a sandbox. Text output prints the final answer when the turn completes: for token and tool streaming use `--output-format stream-json --verbose --include-partial-messages` if your runner understands Claude's JSONL events, or keep one long-lived multi-turn process with `-p --input-format stream-json --output-format stream-json --verbose` (each stdin line must be a JSON user message). `claude -p` also accepts the prompt on stdin (piped input is capped at 10 MB) and supports `--continue` / `--resume <session-id>` for follow-ups. Windows: the native installer and WinGet put `claude.exe` in `%USERPROFILE%\\.local\\bin`; npm global installs expose `claude.cmd` instead, so change `windows_command` if you installed through npm. Flags and permission-mode names change between releases: check your installed version's `claude --help`."
+}

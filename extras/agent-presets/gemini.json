@@ -1,0 +1,21 @@
+{
+  "name": "gemini",
+  "command": "gemini",
+  "args": ["--output-format", "text", "--approval-mode", "auto_edit", "--skip-trust", "-p"],
+  "windows_command": "gemini.cmd",
+  "windows_args": ["--output-format", "text", "--approval-mode", "auto_edit", "--skip-trust", "-p"],
+  "stdin_mode": "prompt_arg",
+  "cwd_default": ".",
+  "env_passthrough": [
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY",
+    "GOOGLE_CLOUD_PROJECT",
+    "GOOGLE_CLOUD_LOCATION",
+    "GOOGLE_GENAI_USE_VERTEXAI",
+    "GOOGLE_APPLICATION_CREDENTIALS",
+    "HTTP_PROXY",
+    "HTTPS_PROXY",
+    "NO_PROXY"
+  ],
+  "notes": "Runs `gemini --output-format text --approval-mode auto_edit --skip-trust -p \"<prompt>\"`; `-p` comes last in `args` because the prompt is appended as its value. Headless runs cannot answer approval prompts: the default approval mode denies write and shell tools, `auto_edit` auto-approves file edits, and `--approval-mode yolo` approves everything including shell commands (the older `--yolo` / `-y` flag is deprecated in favour of `--approval-mode yolo`). Use `yolo` only inside a sandbox or a disposable checkout. `--skip-trust` skips the workspace trust check for this run; without it, headless runs in a folder that has not been trusted exit with code 55. Add `--sandbox` when a sandbox is available on your platform. `--output-format stream-json` emits `init`, `message`, `tool_use`, `tool_result`, `error` and `result` JSONL events for runners that can parse them, and `--output-format json` returns one object with `response`, `stats` and optional `error`. Auth comes from `gemini` login state under `~/.gemini`, `GEMINI_API_KEY`, or the Vertex AI variables above. Windows npm installs (`@google/gemini-cli`) provide `gemini.cmd`. Approval flags and the policy engine have changed across releases: check your installed version's `gemini --help`."
+}

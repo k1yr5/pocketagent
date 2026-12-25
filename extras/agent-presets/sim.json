@@ -1,0 +1,11 @@
+{
+  "name": "sim",
+  "command": null,
+  "args": [],
+  "windows_command": null,
+  "windows_args": [],
+  "stdin_mode": "line",
+  "cwd_default": ".",
+  "env_passthrough": [],
+  "notes": "Built-in demo agent: `pocketagent serve --agent sim` (also selectable per session with `--agent sim`, and `echo` is accepted as an alias). Nothing is spawned — `command` and `windows_command` are null on purpose. pocketagent answers each prompt in-process with a scripted coding session (reading files, updating src/greeting.ts and test/greeting.test.ts, running npm test) streamed line by line with ANSI colours, and the Diff tab serves a fixed mock unified diff instead of git output. No API key, CLI install or network access is needed, which makes it the right choice for checking the PWA, QR pairing, the prompt queue, Stop and the Diff view before wiring a real agent. `stdin_mode` is listed as `line` only to satisfy the shared schema; the simulator never reads stdin. `--sim-delay <ms>` changes the pause between streamed lines (default 70 ms; 0 makes it instant)."
+}

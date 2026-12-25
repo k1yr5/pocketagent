@@ -1,0 +1,34 @@
+# Sample systemd *user* unit for pocketagent.
+#
+# 1. Copy to ~/.config/systemd/user/pocketagent.service
+# 2. Replace the token, working directory, public URL and agent.
+# 3. systemctl --user daemon-reload
+#    systemctl --user enable --now pocketagent
+# 4. journalctl --user -u pocketagent -f
+# 5. In the same directory: `pocketagent pair --state-dir /home/you/projects/my-app/.pocketagent`
+#
+# Use a long random token, e.g. `openssl rand -base64 32 | tr '+/' '-_' | tr -d '='`.
+# Prefer Tailscale Serve (`tailscale serve --bg 8787`) + --public-url over --host:
+# the service stays on 127.0.0.1 and phones get HTTPS (installable PWA).
+
+[Unit]
+Description=PocketAgent - control coding agents from your phone
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/projects/my-app
+Environment=POCKETAGENT_TOKEN=replace-with-a-long-random-token
+ExecStart=/usr/bin/env pocketagent serve --public-url https://mybox.tailnet.ts.net --agent claude --no-qr
+Restart=on-failure
+RestartSec=3
+
+# Optional hardening. Agents need to write to your project and their own config,
+# so keep these permissive enough for the CLIs you run (e.g. ~/.claude, ~/.codex).
+NoNewPrivileges=true
+ProtectSystem=full
+ReadWritePaths=%h/projects %h/.config %h/.local %h/.cache
+
+[Install]
+WantedBy=default.target

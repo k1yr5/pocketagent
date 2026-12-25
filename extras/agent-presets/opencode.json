@@ -1,0 +1,21 @@
+{
+  "name": "opencode",
+  "command": "opencode",
+  "args": ["run", "--auto", "--format", "default"],
+  "windows_command": "opencode.exe",
+  "windows_args": ["run", "--auto", "--format", "default"],
+  "stdin_mode": "prompt_arg",
+  "cwd_default": ".",
+  "env_passthrough": [
+    "ANTHROPIC_API_KEY",
+    "OPENAI_API_KEY",
+    "GEMINI_API_KEY",
+    "GOOGLE_GENERATIVE_AI_API_KEY",
+    "OPENROUTER_API_KEY",
+    "OPENCODE_CONFIG",
+    "HTTP_PROXY",
+    "HTTPS_PROXY",
+    "NO_PROXY"
+  ],
+  "notes": "Runs `opencode run --auto --format default \"<prompt>\"` (OpenCode 2.x CLI). `opencode run` sends one message, streams the reply and exits. There is no one at the keyboard to answer permission prompts in non-interactive mode, so requests are denied unless `--auto` (auto-approve anything not explicitly denied) is passed; drop `--auto`, or add deny rules in your OpenCode config, if you want a read-only or locked-down run. Pick a model with `--model provider/model` (2.x accepts a reasoning variant as `provider/model#high`; 1.x used `--variant high`). `--format json` emits JSONL events for runners that can parse them. `opencode run --continue \"<prompt>\"` or `--session <id>` reuses a session, and `--attach http://127.0.0.1:4096` reuses a running `opencode serve`. Credentials normally live in the OpenCode auth store (`opencode auth login`); the provider keys listed above are only needed when you authenticate through the environment. Install: `npm install -g @opencode/cli` (OpenCode 2); older OpenCode 1.x used the `opencode-ai` package. Windows: OpenCode 2 ships as a standalone `opencode.exe` zip and package-manager installs are not supported there; if you still run OpenCode 1.x from npm, its shim is `opencode.cmd`, so adjust `windows_command`. Check your installed version's `opencode run --help`."
+}
