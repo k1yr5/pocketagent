@@ -1,154 +1,89 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-labelledby="socialTitle socialDesc">
-  <title id="socialTitle">pocketagent — Your agent is at the desk. You are on the couch.</title>
-  <desc id="socialDesc">Social preview card: pocketagent wordmark and two-line tagline on a dark blue-violet background, a short product summary, feature chips, a QR pairing card and a phone showing a live simulated coding-agent session mid-run with a working indicator, a queued follow-up prompt and a message input bar.</desc>
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#060A16"/>
-      <stop offset="0.5" stop-color="#0A1024"/>
-      <stop offset="1" stop-color="#140E30"/>
-    </linearGradient>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#3B82F6"/>
-      <stop offset="0.5" stop-color="#6366F1"/>
-      <stop offset="1" stop-color="#8B5CF6"/>
-    </linearGradient>
-    <linearGradient id="word" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#F8FAFC"/>
-      <stop offset="0.6" stop-color="#E2E8FF"/>
-      <stop offset="1" stop-color="#C4B5FD"/>
-    </linearGradient>
-    <linearGradient id="tag" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#E0E7FF"/>
-      <stop offset="0.55" stop-color="#93C5FD"/>
-      <stop offset="1" stop-color="#C4B5FD"/>
-    </linearGradient>
-    <radialGradient id="gViolet" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#7C3AED" stop-opacity="0.6"/>
-      <stop offset="0.55" stop-color="#6366F1" stop-opacity="0.18"/>
-      <stop offset="1" stop-color="#6366F1" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="gBlue" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#2563EB" stop-opacity="0.42"/>
-      <stop offset="1" stop-color="#2563EB" stop-opacity="0"/>
-    </radialGradient>
-    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1E293B" stroke-width="1"/>
-    </pattern>
-  </defs>
+  <title id="socialTitle">pocketagent</title>
+  <desc id="socialDesc">Social preview card for pocketagent on a flat matte charcoal background with wordmark, tagline, command, and a plain terminal session with a QR pairing block.</desc>
 
-  <rect x="0" y="0" width="1280" height="640" fill="url(#bg)"/>
-  <rect x="0" y="0" width="1280" height="640" fill="url(#grid)" opacity="0.3"/>
-  <circle cx="120" cy="640" r="440" fill="url(#gBlue)"/>
-  <circle cx="1060" cy="310" r="380" fill="url(#gViolet)"/>
-  <rect x="0" y="0" width="1280" height="4" fill="url(#accent)"/>
+  <rect x="0" y="0" width="1280" height="640" fill="#121417"/>
+  <rect x="0.5" y="0.5" width="1279" height="639" fill="none" stroke="#262A31" stroke-width="1"/>
 
-  <!-- eyebrow pill -->
-  <rect x="72" y="66" width="364" height="36" rx="18" fill="#101A36" stroke="#2B3A66"/>
-  <circle cx="93" cy="84" r="4.5" fill="#4ADE80"/>
-  <text x="106" y="88.5" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.3" fill="#BFDBFE">REMOTE CONTROL FOR CODING AGENTS</text>
+  <!-- Left editorial block -->
+  <g transform="translate(80, 96)">
+    <!-- Minimal flat mark -->
+    <rect x="0" y="0" width="60" height="60" rx="12" fill="#1A1F25" stroke="#2F3742" stroke-width="1.5"/>
+    <path d="M19 20 L30 30 L19 40" fill="none" stroke="#4FD1AE" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="34" y1="40" x2="43" y2="40" stroke="#E6E9EE" stroke-width="4" stroke-linecap="round"/>
 
-  <!-- logo mark -->
-  <rect x="72" y="130" width="94" height="94" rx="24" fill="url(#accent)"/>
-  <rect x="84" y="142" width="70" height="70" rx="17" fill="#080D1C"/>
-  <path d="M98 162 L114 177 L98 192" fill="none" stroke="#F8FAFC" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="122" y="171" width="20" height="17" rx="4.5" fill="#A78BFA"/>
+    <text x="0" y="138" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="76" font-weight="700" letter-spacing="-2.6" fill="#F2F4F7">pocketagent</text>
 
-  <!-- wordmark -->
-  <text x="186" y="202" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="78" font-weight="800" letter-spacing="-2" fill="url(#word)">pocketagent</text>
+    <text x="0" y="210" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="500" letter-spacing="-0.4" fill="#D5DAE2">Your agent is at the desk.</text>
+    <text x="0" y="250" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="500" letter-spacing="-0.4" fill="#8B94A3">You are on the couch.</text>
 
-  <!-- two-line tagline -->
-  <text x="72" y="322" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="46" font-weight="800" letter-spacing="-0.5" fill="url(#tag)">Your agent is at the desk.</text>
-  <text x="72" y="378" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="46" font-weight="800" letter-spacing="-0.5" fill="url(#tag)">You are on the couch.</text>
+    <text x="0" y="314" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" fill="#8B94A3">Self-hosted web bridge for Claude Code, Codex, OpenCode</text>
+    <text x="0" y="342" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" fill="#8B94A3">and Gemini CLI. QR pairing, SSE stream, diff view, one dep.</text>
 
-  <!-- summary -->
-  <g font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="18.5" fill="#9FB0CE">
-    <text x="72" y="438">Control Claude Code, Codex, OpenCode and Gemini from your phone.</text>
-    <text x="72" y="468">Scan a QR, stream the terminal live, queue prompts, stop a runaway</text>
-    <text x="72" y="498">agent and review the diff. Self-hosted PWA over LAN or Tailscale.</text>
+    <rect x="0" y="388" width="332" height="50" rx="7" fill="#0C0E11" stroke="#262A31" stroke-width="1"/>
+    <text x="20" y="419" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="16" fill="#E6E9EE">
+      <tspan fill="#4FD1AE">$</tspan><tspan dx="12">pocketagent serve --agent sim</tspan>
+    </text>
   </g>
 
-  <!-- feature chips -->
-  <g font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#BFDBFE" text-anchor="middle">
-    <rect x="72" y="544" width="109" height="36" rx="18" fill="#101A36" stroke="#2B3A66"/>
-    <text x="126.5" y="567">QR pairing</text>
-    <rect x="191" y="544" width="131" height="36" rx="18" fill="#101A36" stroke="#2B3A66"/>
-    <text x="256.5" y="567">Live terminal</text>
-    <rect x="332" y="544" width="124" height="36" rx="18" fill="#101A36" stroke="#2B3A66"/>
-    <text x="394" y="567">Prompt queue</text>
-    <rect x="466" y="544" width="116" height="36" rx="18" fill="#101A36" stroke="#2B3A66"/>
-    <text x="524" y="567">Stop + diff</text>
-    <rect x="592" y="544" width="146" height="36" rx="18" fill="#101A36" stroke="#2B3A66"/>
-    <text x="665" y="567">Tailscale-ready</text>
+  <!-- Right column: plain terminal + clean QR block -->
+  <g transform="translate(720, 96)">
+    <rect x="0" y="0" width="480" height="330" rx="8" fill="#0C0E11" stroke="#262A31" stroke-width="1"/>
+    <line x1="0" y1="38" x2="480" y2="38" stroke="#1E2228" stroke-width="1"/>
+    <text x="18" y="24" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" fill="#687282">~/projects/acme-api</text>
+    <text x="462" y="24" text-anchor="end" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" fill="#4FD1AE">127.0.0.1:8787</text>
+
+    <g font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="13.5">
+      <text x="20" y="72" fill="#E6E9EE"><tspan fill="#4FD1AE">$</tspan><tspan dx="9">pocketagent serve</tspan></text>
+      <text x="20" y="102" fill="#8B94A3">  lan        http://192.168.1.42:8787</text>
+      <text x="20" y="126" fill="#8B94A3">  tailscale  http://100.84.12.7:8787</text>
+      <text x="20" y="150" fill="#8B94A3">  auth       bearer token in state file</text>
+      <line x1="20" y1="170" x2="460" y2="170" stroke="#1C2026" stroke-width="1"/>
+      <text x="20" y="198" fill="#D5DAE2"><tspan fill="#687282">&gt;</tspan><tspan dx="9">add excited option to greet()</tspan></text>
+      <text x="20" y="226" fill="#8B94A3">  updated  src/greeting.ts</text>
+      <text x="20" y="250" fill="#8B94A3">  updated  test/greeting.test.ts</text>
+      <text x="20" y="280" fill="#4FD1AE">  pass     43 passing, 0 failed</text>
+      <text x="20" y="306" fill="#687282">  diff     +14 -2  ·  1 queued</text>
+    </g>
+
+    <!-- Bottom clean pairing strip -->
+    <rect x="0" y="352" width="480" height="96" rx="8" fill="#0C0E11" stroke="#262A31" stroke-width="1"/>
+    <!-- Minimal crisp QR emblem with real 3-corner finders -->
+    <g transform="translate(20, 368)">
+      <rect x="0" y="0" width="64" height="64" rx="4" fill="#F2F4F7"/>
+      <g fill="#121417">
+        <!-- Top-left finder -->
+        <rect x="6" y="6" width="18" height="18"/>
+        <rect x="9" y="9" width="12" height="12" fill="#F2F4F7"/>
+        <rect x="12" y="12" width="6" height="6"/>
+        <!-- Top-right finder -->
+        <rect x="40" y="6" width="18" height="18"/>
+        <rect x="43" y="9" width="12" height="12" fill="#F2F4F7"/>
+        <rect x="46" y="12" width="6" height="6"/>
+        <!-- Bottom-left finder -->
+        <rect x="6" y="40" width="18" height="18"/>
+        <rect x="9" y="43" width="12" height="12" fill="#F2F4F7"/>
+        <rect x="12" y="46" width="6" height="6"/>
+        <!-- Data modules -->
+        <rect x="28" y="6" width="4" height="4"/><rect x="34" y="10" width="4" height="4"/>
+        <rect x="28" y="16" width="4" height="4"/><rect x="32" y="22" width="4" height="4"/>
+        <rect x="6" y="28" width="4" height="4"/><rect x="14" y="30" width="4" height="4"/>
+        <rect x="22" y="28" width="4" height="4"/><rect x="28" y="30" width="4" height="4"/>
+        <rect x="38" y="28" width="4" height="4"/><rect x="46" y="30" width="4" height="4"/>
+        <rect x="54" y="28" width="4" height="4"/>
+        <rect x="28" y="40" width="4" height="4"/><rect x="34" y="38" width="4" height="4"/>
+        <rect x="44" y="40" width="4" height="4"/><rect x="52" y="40" width="4" height="4"/>
+        <rect x="30" y="48" width="4" height="4"/><rect x="40" y="48" width="4" height="4"/>
+        <rect x="50" y="48" width="4" height="4"/><rect x="34" y="54" width="4" height="4"/>
+        <rect x="44" y="54" width="4" height="4"/><rect x="54" y="54" width="4" height="4"/>
+      </g>
+    </g>
+    <text x="104" y="394" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#E6E9EE">Scan once to pair</text>
+    <text x="104" y="418" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12.5" fill="#8B94A3">No cloud relay · No app store · MIT</text>
   </g>
 
-  <!-- QR pairing card -->
-  <rect x="776" y="150" width="128" height="156" rx="20" fill="#0E1730" stroke="#2B3A66" stroke-width="1.5"/>
-  <g fill="#DBEAFE">
-    <!-- row 0 -->
-    <rect x="801" y="166" width="8" height="8" rx="1.8"/><rect x="811" y="166" width="8" height="8" rx="1.8"/><rect x="821" y="166" width="8" height="8" rx="1.8"/><rect x="851" y="166" width="8" height="8" rx="1.8"/><rect x="861" y="166" width="8" height="8" rx="1.8"/><rect x="871" y="166" width="8" height="8" rx="1.8"/>
-    <!-- row 1 -->
-    <rect x="801" y="176" width="8" height="8" rx="1.8"/><rect x="821" y="176" width="8" height="8" rx="1.8"/><rect x="841" y="176" width="8" height="8" rx="1.8"/><rect x="851" y="176" width="8" height="8" rx="1.8"/><rect x="871" y="176" width="8" height="8" rx="1.8"/>
-    <!-- row 2 -->
-    <rect x="801" y="186" width="8" height="8" rx="1.8"/><rect x="811" y="186" width="8" height="8" rx="1.8"/><rect x="821" y="186" width="8" height="8" rx="1.8"/><rect x="851" y="186" width="8" height="8" rx="1.8"/><rect x="861" y="186" width="8" height="8" rx="1.8"/><rect x="871" y="186" width="8" height="8" rx="1.8"/>
-    <!-- row 3 -->
-    <rect x="811" y="196" width="8" height="8" rx="1.8"/><rect x="831" y="196" width="8" height="8" rx="1.8"/><rect x="851" y="196" width="8" height="8" rx="1.8"/><rect x="871" y="196" width="8" height="8" rx="1.8"/>
-    <!-- row 4 -->
-    <rect x="801" y="206" width="8" height="8" rx="1.8"/><rect x="811" y="206" width="8" height="8" rx="1.8"/><rect x="831" y="206" width="8" height="8" rx="1.8"/><rect x="841" y="206" width="8" height="8" rx="1.8"/><rect x="861" y="206" width="8" height="8" rx="1.8"/>
-    <!-- row 5 -->
-    <rect x="801" y="216" width="8" height="8" rx="1.8"/><rect x="811" y="216" width="8" height="8" rx="1.8"/><rect x="821" y="216" width="8" height="8" rx="1.8"/><rect x="841" y="216" width="8" height="8" rx="1.8"/><rect x="851" y="216" width="8" height="8" rx="1.8"/><rect x="871" y="216" width="8" height="8" rx="1.8"/>
-    <!-- row 6 -->
-    <rect x="801" y="226" width="8" height="8" rx="1.8"/><rect x="821" y="226" width="8" height="8" rx="1.8"/><rect x="831" y="226" width="8" height="8" rx="1.8"/><rect x="851" y="226" width="8" height="8" rx="1.8"/>
-    <!-- row 7 -->
-    <rect x="801" y="236" width="8" height="8" rx="1.8"/><rect x="811" y="236" width="8" height="8" rx="1.8"/><rect x="821" y="236" width="8" height="8" rx="1.8"/><rect x="841" y="236" width="8" height="8" rx="1.8"/><rect x="861" y="236" width="8" height="8" rx="1.8"/><rect x="871" y="236" width="8" height="8" rx="1.8"/>
-  </g>
-  <text x="840" y="268" text-anchor="middle" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#C7D2FE">Scan to pair</text>
-  <text x="840" y="289" text-anchor="middle" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#7C8BA8">no app store needed</text>
-
-  <!-- floating SSE badge over QR card -->
-  <rect x="758" y="132" width="96" height="32" rx="16" fill="#101A36" stroke="#2B3A66"/>
-  <circle cx="776" cy="148" r="4.5" fill="#4ADE80"/>
-  <text x="787" y="152.5" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#BFDBFE">SSE live</text>
-
-  <!-- phone mockup -->
-  <rect x="912" y="44" width="284" height="548" rx="42" fill="#0A0F1E" stroke="#36466F" stroke-width="2.5"/>
-  <rect x="1194" y="150" width="4" height="56" rx="2" fill="#2A3654"/>
-  <rect x="924" y="56" width="260" height="524" rx="32" fill="#070B16" stroke="#131C33"/>
-  <rect x="1028" y="66" width="72" height="16" rx="8" fill="#03060D" stroke="#1E2A47" stroke-width="1.2"/>
-
-  <circle cx="942" cy="110" r="4.5" fill="#4ADE80"/>
-  <text x="953" y="115" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700" fill="#F8FAFC">pocketagent</text>
-  <rect x="1120" y="98" width="46" height="24" rx="12" fill="#241E52" stroke="#6D5BD0"/>
-  <text x="1143" y="114" text-anchor="middle" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#C4B5FD">sim</text>
-  <text x="942" y="138" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#7C8BA8">greet: excited option · sim</text>
-
-  <!-- terminal panel -->
-  <rect x="936" y="152" width="236" height="250" rx="16" fill="#060A14" stroke="#1B2844"/>
-  <g font-family="'Cascadia Code', 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="12.2">
-    <text x="948" y="178" fill="#7C8BA8"><tspan fill="#60A5FA">●</tspan> sim agent · demo</text>
-    <text x="948" y="199" fill="#CBD5E1"><tspan fill="#60A5FA">⏺</tspan> Exploring repo (2 files)</text>
-    <text x="948" y="220" fill="#7C8BA8" xml:space="preserve">  └ src/greeting.ts</text>
-    <text x="948" y="241" fill="#F8FAFC"><tspan fill="#60A5FA">⏺</tspan> Update(<tspan fill="#FBBF24">src/greeting.ts</tspan>)</text>
-    <text x="948" y="262" fill="#CBD5E1" xml:space="preserve">  <tspan fill="#4ADE80">+</tspan> GreetOptions { excited? }</text>
-    <text x="948" y="283" fill="#F8FAFC"><tspan fill="#60A5FA">⏺</tspan> Update(<tspan fill="#FBBF24">greeting.test.ts</tspan>)</text>
-    <text x="948" y="304" fill="#F8FAFC"><tspan fill="#60A5FA">⏺</tspan> Bash(<tspan fill="#FBBF24">npm test</tspan>)</text>
-    <text x="948" y="325" fill="#86EFAC" xml:space="preserve">  <tspan fill="#4ADE80">✓</tspan> 14 passed, 0 failed</text>
-  </g>
-  <rect x="948" y="338" width="7" height="14" rx="2" fill="#A78BFA"/>
-
-  <!-- working indicator -->
-  <circle cx="946" cy="421" r="4" fill="#A78BFA"/>
-  <text x="956" y="425.5" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#C7D2FE">Agent is working...</text>
-  <text x="1160" y="425.5" text-anchor="end" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#FBBF24">1 queued</text>
-
-  <!-- queued follow-up -->
-  <rect x="936" y="440" width="236" height="36" rx="12" fill="#0F1730" stroke="#2B3A66"/>
-  <circle cx="951" cy="458" r="3" fill="#8B5CF6"/>
-  <text x="962" y="462.5" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#C7D2FE">Queued #1 · add a changelog entry</text>
-
-  <!-- input bar -->
-  <rect x="936" y="496" width="236" height="38" rx="19" fill="#0F1730" stroke="#2B3A66"/>
-  <text x="952" y="520" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#64748B">Message your agent...</text>
-  <circle cx="1153" cy="515" r="12" fill="url(#accent)"/>
-  <path d="M1149 517 L1153 511 L1157 517 M1153 511 V521" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="1028" y="565" width="52" height="4" rx="2" fill="#2A3654"/>
+  <!-- Clean footer line -->
+  <line x1="80" y1="580" x2="1200" y2="580" stroke="#1E2228" stroke-width="1"/>
+  <text x="80" y="608" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12.5" fill="#687282">NODE 20+  ·  TYPESCRIPT  ·  1 RUNTIME DEP (QRCODE-TERMINAL)</text>
+  <text x="1200" y="608" text-anchor="end" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12.5" fill="#687282">github.com/k1yr5/pocketagent</text>
 </svg>
