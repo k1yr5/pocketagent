@@ -197,10 +197,11 @@ function waitForExit(child: ChildProcess, ms: number): Promise<void> {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      child.off('close', finish);
+      child.off('exit', finish);
       resolve();
     };
     const timer = setTimeout(finish, ms);
-    timer.unref?.();
     child.once('close', finish);
     child.once('exit', finish);
   });
