@@ -109,7 +109,7 @@ Under the hood, boring on purpose:
 • Node 20+, strict TS, pure `http` + SSE + `crypto`
 • 1 runtime dependency
 • single embedded HTML PWA, zero CDN
-• PNG icons generated in ~100 lines of TS
+• PNG icons generated in pure TS (zlib + CRC32)
 • 43 `node:test` tests incl. real child processes
 
 **6/**

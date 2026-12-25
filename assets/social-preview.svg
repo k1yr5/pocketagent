@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-labelledby="socialTitle socialDesc">
   <title id="socialTitle">pocketagent — Your agent is at the desk. You are on the couch.</title>
-  <desc id="socialDesc">Social preview card: pocketagent wordmark and two-line tagline on a dark blue-violet background, a short product summary, feature chips, a QR pairing card and a phone showing a live simulated coding-agent session with an approval prompt.</desc>
+  <desc id="socialDesc">Social preview card: pocketagent wordmark and two-line tagline on a dark blue-violet background, a short product summary, feature chips, a QR pairing card and a phone showing a live simulated coding-agent session mid-run with a working indicator, a queued follow-up prompt and a message input bar.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#060A16"/>

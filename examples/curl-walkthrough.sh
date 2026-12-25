@@ -9,7 +9,7 @@
 set -eu
 
 API="${POCKETAGENT_URL:-http://127.0.0.1:8787}"
-TOKEN="${POCKETAGENT_TOKEN:?Set POCKETAGENT_TOKEN to the token printed by `pocketagent serve`}"
+TOKEN="${POCKETAGENT_TOKEN:?Set POCKETAGENT_TOKEN to the token printed by pocketagent serve}"
 AUTH="Authorization: Bearer $TOKEN"
 JSON="Content-Type: application/json"
 

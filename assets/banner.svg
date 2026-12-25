@@ -117,9 +117,9 @@
       <text x="1042" y="102" fill="#7C8BA8"><tspan fill="#60A5FA">$</tspan> pocketagent serve</text>
       <text x="1042" y="120" fill="#7C8BA8" xml:space="preserve">  --agent sim</text>
       <text x="1042" y="138" fill="#4ADE80">● paired · Pixel 9</text>
-      <text x="1042" y="156" fill="#E2E8F0"><tspan fill="#60A5FA">&gt;</tspan> add retry to api</text>
-      <text x="1042" y="174" fill="#4ADE80">✓ 3 files changed</text>
-      <text x="1042" y="192" fill="#93C5FD" xml:space="preserve">  +42 -7</text>
+      <text x="1042" y="156" fill="#E2E8F0"><tspan fill="#60A5FA">&gt;</tspan> add excited option</text>
+      <text x="1042" y="174" fill="#E2E8F0" xml:space="preserve">  to greet()</text>
+      <text x="1042" y="192" fill="#4ADE80">✓ 2 files changed</text>
       <text x="1042" y="210" fill="#FBBF24">· running tests...</text>
     </g>
 
