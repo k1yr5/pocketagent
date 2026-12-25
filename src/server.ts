@@ -133,8 +133,14 @@ function readJsonBody(req: http.IncomingMessage, limit = MAX_BODY_BYTES): Promis
       if (done) return;
       size += chunk.length;
       if (size > limit) {
-        req.pause();
-        fail(new HttpError(413, 'payload_too_large', `Request body is larger than ${limit} bytes.`));
+        // Do not pause the request: keep discarding incoming bytes so the client can
+        // finish its upload and read the 413 without a reset. The error forces
+        // Connection: close because the request body was not consumed as JSON.
+        fail(
+          new HttpError(413, 'payload_too_large', `Request body is larger than ${limit} bytes.`, {
+            Connection: 'close',
+          }),
+        );
         return;
       }
       chunks.push(chunk);
@@ -222,6 +228,9 @@ export async function startServer(options: ServeOptions = {}): Promise<PocketAge
     interactiveIdleMs: options.interactiveIdleMs,
     interactiveStartupMs: options.interactiveStartupMs,
     loadPersisted: options.loadPersisted ?? true,
+    // Persisted recovery side effects are applied only after the listener and state file
+    // are owned by this instance, so a failed bind (EADDRINUSE) cannot corrupt live state.
+    deferRecovery: true,
   };
   const manager = new SessionManager(managerOptions);
   const limiter = new RateLimiter(rateLimitMax, rateLimitWindowMs);
@@ -366,7 +375,10 @@ export async function startServer(options: ServeOptions = {}): Promise<PocketAge
         return;
       }
       // Drain an optional JSON body so keep-alive connections stay healthy.
-      await readJsonBody(req).catch(() => ({}));
+      await readJsonBody(req).catch((err: unknown) => {
+        if (err instanceof HttpError && err.statusCode === 413) res.setHeader('Connection', 'close');
+        return {};
+      });
       const result = await manager.stopSession(id);
       sendJson(res, 200, { ok: true, ...result });
       return;
@@ -600,21 +612,43 @@ export async function startServer(options: ServeOptions = {}): Promise<PocketAge
   const access = buildAccessUrls({ bindHost: host, port: actualPort, token, publicUrl: options.publicUrl });
 
   let stateFile: string | null = null;
-  if (options.writeStateFile !== false) {
-    stateFile = writeServerState(stateDir, {
-      name: 'pocketagent',
-      version: VERSION,
-      pid: process.pid,
-      host,
-      port: actualPort,
-      token,
-      localUrl: access.localUrl,
-      primaryUrl: access.primaryUrl,
-      urls: access.urls,
-      ...(options.publicUrl ? { publicUrl: options.publicUrl } : {}),
-      startedAt,
-      agent: defaultAgent,
+  try {
+    if (options.writeStateFile !== false) {
+      stateFile = writeServerState(stateDir, {
+        name: 'pocketagent',
+        version: VERSION,
+        pid: process.pid,
+        host,
+        port: actualPort,
+        token,
+        localUrl: access.localUrl,
+        primaryUrl: access.primaryUrl,
+        urls: access.urls,
+        ...(options.publicUrl ? { publicUrl: options.publicUrl } : {}),
+        startedAt,
+        agent: defaultAgent,
+      });
+    }
+    manager.applyStartupRecovery();
+  } catch (err) {
+    // Post-listen setup failed (e.g. server.json unwritable): tear down the listener and
+    // manager before rethrowing so the CLI exits instead of leaving an orphan server.
+    await new Promise<void>((resolve) => {
+      let settled = false;
+      const finish = (): void => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve();
+      };
+      const timer = setTimeout(finish, 1500);
+      timer.unref?.();
+      server.close(() => finish());
+      server.closeAllConnections?.();
     });
+    await manager.close();
+    if (stateFile) removeServerState(stateDir, process.pid, token);
+    throw err;
   }
 
   const heartbeat = setInterval(() => {

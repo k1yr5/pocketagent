@@ -5,6 +5,7 @@ import path from 'node:path';
 import { describeAgentProfile, KNOWN_PROFILES, resolveAgentProfile } from './agents.js';
 import { PocketAgentError } from './errors.js';
 import { isDirectory } from './fsutil.js';
+import { isValidSessionId } from './manager.js';
 import { isWildcardHost, listNetworkAddresses } from './network.js';
 import { indentLines, renderQr } from './qr.js';
 import { startServer } from './server.js';
@@ -431,7 +432,7 @@ function readPersistedSessions(stateDir: string): PersistedSessionRow[] {
     if (!file.endsWith('.json')) continue;
     try {
       const raw = JSON.parse(fs.readFileSync(path.join(sessionsDir, file), 'utf8')) as PersistedSessionRow;
-      if (raw && typeof raw.id === 'string') rows.push(raw);
+      if (raw && isValidSessionId(raw.id) && file === `${raw.id}.json`) rows.push(raw);
     } catch {
       // skip corrupt meta files
     }

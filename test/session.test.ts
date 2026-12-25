@@ -630,3 +630,57 @@ test('missing agent commands surface an error state and clear the queue', async 
     rmDir(dir);
   }
 });
+
+test('persisted metadata ids are validated and cannot escape the sessions directory', async () => {
+  const dir = makeTempDir();
+  const stateDir = path.join(dir, '.pocketagent');
+  const sessionsDir = path.join(stateDir, 'sessions');
+  fs.mkdirSync(sessionsDir, { recursive: true });
+  const now = Date.now();
+  const line = (seq: number, text: string): string => JSON.stringify({ seq, ts: now, stream: 'stdout', text });
+  fs.writeFileSync(path.join(stateDir, 'outside.jsonl'), `${line(1, 'LEAKED_FROM_OUTSIDE')}\n`);
+  fs.writeFileSync(path.join(stateDir, 'outside.diff'), 'SECRET_DIFF_CONTENT');
+
+  const planted: Array<[string, string, string]> = [
+    ['aaaaaaaaaa.json', '../outside', 'idle'],
+    ['bbbbbbbbbb.json', '../created', 'working'],
+    ['cccccccccc.json', '..\\outside', 'idle'],
+    ['dddddddddd.json', 'a/b', 'working'],
+    ['eeeeeeeeee.json', '..', 'working'],
+    ['ffffffffff.json', 'has space', 'working'],
+  ];
+  for (const [file, id, status] of planted) {
+    fs.writeFileSync(
+      path.join(sessionsDir, file),
+      JSON.stringify({ version: 1, id, name: id, cwd: dir, agentSpec: 'sim', status, started: now, lastActivity: now }),
+    );
+  }
+  // Metadata whose filename does not match its id is also ignored.
+  fs.writeFileSync(
+    path.join(sessionsDir, 'gggggggggg.json'),
+    JSON.stringify({ version: 1, id: 'hhhhhhhhhh', name: 'mismatch', cwd: dir, agentSpec: 'sim', status: 'working', started: now, lastActivity: now }),
+  );
+
+  const mgr = new SessionManager({ stateDir, defaultCwd: dir, simDelayMs: 0 });
+  try {
+    assert.deepEqual(mgr.listSessions(), []);
+    assert.equal(mgr.getSession('../outside'), undefined);
+    assert.equal(mgr.getSession('../created'), undefined);
+    assert.equal(mgr.getSession('hhhhhhhhhh'), undefined);
+    assert.ok(!fs.existsSync(path.join(stateDir, 'created.jsonl')), 'no log created outside sessions/');
+    assert.ok(!fs.existsSync(path.join(stateDir, 'created.diff')), 'no diff created outside sessions/');
+    const outsideLog = path.join(stateDir, 'outside.jsonl');
+    const outsideDiff = path.join(stateDir, 'outside.diff');
+    assert.equal(fs.existsSync(outsideLog), true, 'outside log not deleted on load');
+    assert.equal(fs.existsSync(outsideDiff), true, 'outside diff not deleted on load');
+    assert.ok(!fs.readFileSync(outsideLog, 'utf8').includes('Server restarted'), 'outside log not appended');
+    assert.equal(fs.readFileSync(outsideDiff, 'utf8'), 'SECRET_DIFF_CONTENT');
+
+    assert.equal(await mgr.deleteSession('../outside'), false);
+    assert.equal(fs.existsSync(outsideLog), true);
+    assert.equal(fs.existsSync(outsideDiff), true);
+  } finally {
+    await mgr.close();
+    rmDir(dir);
+  }
+});

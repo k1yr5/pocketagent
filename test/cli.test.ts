@@ -316,3 +316,93 @@ test('serve CLI starts a real server, prints URL+token and serves the API', asyn
     rmDir(dir);
   }
 });
+
+test('failed second bind on the same port and state dir leaves the live transcript and metadata untouched', async () => {
+  const dir = makeTempDir();
+  const stateDir = path.join(dir, '.pocketagent');
+  const live = await startServer({ port: 0, stateDir, cwd: dir, agent: 'sim', simDelayMs: 1000, quiet: true });
+  try {
+    const session = live.manager.createSession({ name: 'live' });
+    live.manager.prompt(session.id, 'long running');
+    const logPath = path.join(stateDir, 'sessions', `${session.id}.jsonl`);
+    const metaPath = path.join(stateDir, 'sessions', `${session.id}.json`);
+    await waitFor(
+      () => {
+        try {
+          const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8')) as { status: string };
+          return meta.status === 'working' && fs.readFileSync(logPath, 'utf8').trim().split('\n').length >= 2;
+        } catch {
+          return false;
+        }
+      },
+      6000,
+      20,
+      'live session persisted as working',
+    );
+
+    const logBefore = fs.readFileSync(logPath, 'utf8');
+    const metaBefore = fs.readFileSync(metaPath, 'utf8');
+    const serverBefore = fs.readFileSync(path.join(stateDir, 'server.json'), 'utf8');
+
+    await assert.rejects(
+      () => startServer({ port: live.port, stateDir, cwd: dir, agent: 'sim', quiet: true }),
+      (err: NodeJS.ErrnoException) => err.code === 'EADDRINUSE',
+    );
+
+    assert.equal(fs.readFileSync(logPath, 'utf8'), logBefore, 'failed bind must not append to live transcript');
+    assert.equal(fs.readFileSync(metaPath, 'utf8'), metaBefore, 'failed bind must not rewrite live metadata');
+    assert.equal(fs.readFileSync(path.join(stateDir, 'server.json'), 'utf8'), serverBefore, 'live server.json untouched');
+    assert.equal(fs.readFileSync(metaPath, 'utf8').includes('Server restarted'), false);
+  } finally {
+    await live.close();
+    rmDir(dir);
+  }
+});
+
+test('serve exits 1 without hanging when server.json cannot be written after listen', async () => {
+  const dir = makeTempDir();
+  const stateDir = path.join(dir, '.pocketagent');
+  fs.mkdirSync(path.join(stateDir, 'sessions'), { recursive: true });
+  fs.mkdirSync(path.join(stateDir, 'server.json')); // directory blocks the state file write
+  const child = spawn(
+    process.execPath,
+    [CLI, 'serve', '--agent', 'sim', '--port', '0', '--no-qr', '--state-dir', stateDir, '--cwd', dir],
+    { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true },
+  );
+  let stdout = '';
+  let stderr = '';
+  child.stdout.setEncoding('utf8');
+  child.stderr.setEncoding('utf8');
+  child.stdout.on('data', (chunk: string) => {
+    stdout += chunk;
+  });
+  child.stderr.on('data', (chunk: string) => {
+    stderr += chunk;
+  });
+
+  try {
+    const result = await new Promise<{ code: number | null; timedOut: boolean }>((resolve) => {
+      let settled = false;
+      const finish = (code: number | null, timedOut: boolean): void => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve({ code, timedOut });
+      };
+      const timer = setTimeout(() => {
+        child.kill();
+        finish(null, true);
+      }, 8000);
+      timer.unref?.();
+      child.on('close', (code) => finish(code, false));
+    });
+    assert.equal(result.timedOut, false, `serve hung after state write failure: ${stderr}`);
+    assert.equal(result.code, 1);
+    assert.ok(!/^\s*Token\s+\S+/m.test(stdout), 'no banner is printed for failed startup');
+    assert.match(stderr, /^error: /);
+  } finally {
+    if (child.exitCode === null) child.kill();
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    rmDir(dir);
+  }
+});

@@ -609,6 +609,32 @@ test('validation, method routing and stripAnsi over the API', async () => {
   }
 });
 
+test('413 oversized bodies force Connection: close and keep the client pool usable', async () => {
+  const t = await startTest();
+  try {
+    const big = JSON.stringify({ name: 'x'.repeat(1024 * 1024) });
+    const res = await fetch(`${t.base}/api/sessions`, {
+      method: 'POST',
+      headers: t.auth,
+      body: big,
+    });
+    assert.equal(res.status, 413);
+    assert.equal(res.headers.get('connection'), 'close');
+    const body = (await res.json()) as { error: string };
+    assert.equal(body.error, 'payload_too_large');
+
+    // The rejected connection must not poison keep-alive pools: consecutive fetches succeed.
+    for (let i = 0; i < 2; i += 1) {
+      const g = await fetch(`${t.base}/api/sessions`, { headers: t.auth });
+      assert.equal(g.status, 200);
+      const data = (await g.json()) as { sessions: unknown[] };
+      assert.deepEqual(data.sessions, []);
+    }
+  } finally {
+    await stopTest(t);
+  }
+});
+
 test('PWA shell, manifest, service worker, icons and security headers', async () => {
   const t = await startTest();
   try {

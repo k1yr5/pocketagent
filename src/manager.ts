@@ -49,6 +49,12 @@ export interface SessionManagerOptions {
   interactiveStartupMs?: number;
   /** Load persisted sessions from `stateDir/sessions` on construction (default true). */
   loadPersisted?: boolean;
+  /**
+   * Defer interrupted-session recovery (restart warning append + status write) until
+   * `applyStartupRecovery()` is called. The server enables this so a failed bind never
+   * mutates persisted state belonging to a live instance.
+   */
+  deferRecovery?: boolean;
 }
 
 interface PromptJob {
@@ -89,10 +95,26 @@ interface SessionRecord {
   deleted: boolean;
   simDiffWritten: boolean;
   splitters: { stdout: LineSplitter; stderr: LineSplitter };
+  /** Loaded as interrupted; recovery is applied once the server is ready to own the state dir. */
+  pendingRecovery: boolean;
+  /** Whether in-memory state has changed since the last successful metadata write. */
+  needsPersist: boolean;
 }
 
 const VALID_STATUSES: ReadonlySet<string> = new Set(['idle', 'working', 'stopped', 'exited', 'error']);
 const VALID_STREAMS: ReadonlySet<string> = new Set(['stdout', 'stderr', 'system', 'prompt']);
+
+const SESSION_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** Session ids are used in file names, so only accept a conservative safe alphabet. */
+export function isValidSessionId(id: unknown): id is string {
+  return typeof id === 'string' && SESSION_ID_RE.test(id);
+}
+
+function isContainedPath(root: string, candidate: string): boolean {
+  const rel = path.relative(root, candidate);
+  return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
+}
 
 /**
  * Splits streamed chunks into lines, preserving partial lines between chunks
@@ -201,6 +223,7 @@ export class SessionManager {
   readonly interactiveStartupMs: number;
 
   private readonly sessions = new Map<string, SessionRecord>();
+  private readonly deferRecovery: boolean;
   private closed = false;
 
   constructor(options: SessionManagerOptions = {}) {
@@ -220,8 +243,25 @@ export class SessionManager {
     // Fail fast on a malformed default agent spec.
     resolveAgentProfile(this.defaultAgent, 'sim');
 
+    this.deferRecovery = options.deferRecovery === true;
     fs.mkdirSync(this.sessionsDir, { recursive: true });
-    if (options.loadPersisted !== false) this.loadPersisted();
+    if (options.loadPersisted !== false) {
+      this.loadPersisted();
+      if (!this.deferRecovery) this.applyStartupRecovery();
+    }
+  }
+
+  /**
+   * Marks sessions that were `working` when the previous process died as `exited` and
+   * appends the restart warning. Must only run once this instance owns the state dir.
+   */
+  applyStartupRecovery(): void {
+    for (const s of this.sessions.values()) {
+      if (!s.pendingRecovery) continue;
+      s.pendingRecovery = false;
+      this.emitLine(s, 'system', '⚠ Server restarted while a prompt was running — output may be incomplete.');
+      this.setStatus(s, 'exited');
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -312,6 +352,8 @@ export class SessionManager {
       deleted: false,
       simDiffWritten: false,
       splitters: { stdout: new LineSplitter(), stderr: new LineSplitter() },
+      pendingRecovery: false,
+      needsPersist: true,
     };
 
     try {
@@ -430,7 +472,9 @@ export class SessionManager {
 
   /** Flushes throttled session metadata to disk immediately. */
   flush(): void {
-    for (const s of this.sessions.values()) this.persist(s);
+    for (const s of this.sessions.values()) {
+      if (!s.pendingRecovery) this.persist(s);
+    }
   }
 
   /** Force-flushes metadata (kept as an alias for tests/embedders). */
@@ -454,7 +498,9 @@ export class SessionManager {
       s.queue = [];
       s.splitters.stdout.reset();
       s.splitters.stderr.reset();
-      this.persist(s);
+      // Loaded records that were never touched (e.g. a failed bind) must not rewrite
+      // the live instance's metadata; records pending recovery must be left untouched too.
+      if (!s.pendingRecovery && s.needsPersist) this.persist(s);
       if (child) tasks.push(this.killProcessTree(child));
     }
     await Promise.allSettled(tasks);
@@ -906,6 +952,7 @@ export class SessionManager {
     } catch {
       // Persistence failure must never break live streaming.
     }
+    s.needsPersist = true;
     this.schedulePersist(s);
     this.notify(s, { type: 'line', line });
     return line;
@@ -913,6 +960,7 @@ export class SessionManager {
 
   private setStatus(s: SessionRecord, status: SessionStatus): void {
     s.status = status;
+    s.needsPersist = true;
     this.persist(s);
     this.notifyState(s);
   }
@@ -950,6 +998,7 @@ export class SessionManager {
     };
     try {
       writeFileAtomicSync(s.metaPath, `${JSON.stringify(data, null, 2)}\n`);
+      s.needsPersist = false;
     } catch {
       // ignore transient write errors (e.g. AV lock on Windows); the next write retries
     }
@@ -977,7 +1026,21 @@ export class SessionManager {
       const agentSpec = raw.agentSpec;
       const cwd = raw.cwd;
       if (typeof id !== 'string' || typeof agentSpec !== 'string' || typeof cwd !== 'string') continue;
+      // Never trust persisted ids for filesystem paths: reject traversal/odd ids and
+      // require the metadata filename to match the id exactly.
+      if (!isValidSessionId(id) || file !== `${id}.json`) continue;
       if (this.sessions.has(id)) continue;
+
+      const logPath = path.resolve(this.sessionsDir, `${id}.jsonl`);
+      const diffPath = path.resolve(this.sessionsDir, `${id}.diff`);
+      const expectedMetaPath = path.resolve(this.sessionsDir, `${id}.json`);
+      if (
+        !isContainedPath(this.sessionsDir, expectedMetaPath) ||
+        !isContainedPath(this.sessionsDir, logPath) ||
+        !isContainedPath(this.sessionsDir, diffPath)
+      ) {
+        continue;
+      }
 
       let profile: AgentProfile;
       try {
@@ -986,8 +1049,6 @@ export class SessionManager {
         continue;
       }
 
-      const logPath = path.join(this.sessionsDir, `${id}.jsonl`);
-      const diffPath = path.join(this.sessionsDir, `${id}.diff`);
       const allLines: OutputLine[] = [];
       try {
         if (fs.existsSync(logPath)) {
@@ -1010,7 +1071,6 @@ export class SessionManager {
 
       const prevStatus = typeof raw.status === 'string' && VALID_STATUSES.has(raw.status) ? (raw.status as SessionStatus) : 'idle';
       const interrupted = prevStatus === 'working';
-      const status: SessionStatus = interrupted ? 'exited' : prevStatus;
       const started = typeof raw.started === 'number' && Number.isFinite(raw.started) ? raw.started : Date.now();
       const lastActivity =
         typeof raw.lastActivity === 'number' && Number.isFinite(raw.lastActivity) ? raw.lastActivity : started;
@@ -1022,7 +1082,7 @@ export class SessionManager {
         agent: profile.kind,
         agentSpec: profile.spec,
         agentLabel: profile.label,
-        status,
+        status: prevStatus,
         started,
         lastActivity,
         exitCode: typeof raw.exitCode === 'number' ? raw.exitCode : null,
@@ -1037,7 +1097,7 @@ export class SessionManager {
         profile,
         epoch: 0,
         logPath,
-        metaPath,
+        metaPath: expectedMetaPath,
         diffPath,
         subscribers: new Set(),
         persistTimer: null,
@@ -1046,13 +1106,11 @@ export class SessionManager {
         deleted: false,
         simDiffWritten: fs.existsSync(diffPath),
         splitters: { stdout: new LineSplitter(), stderr: new LineSplitter() },
+        pendingRecovery: interrupted,
+        needsPersist: false,
       };
 
       this.sessions.set(id, record);
-      if (interrupted) {
-        this.emitLine(record, 'system', '⚠ Server restarted while a prompt was running — output may be incomplete.');
-        this.setStatus(record, 'exited');
-      }
     }
   }
 }
