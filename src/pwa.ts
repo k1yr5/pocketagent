@@ -1260,8 +1260,13 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put('/', copy));
+          const type = (res.headers.get('content-type') || '').toLowerCase();
+          // Only a successful HTML shell may replace the cached '/' fallback; never cache
+          // 404s, JSON/API responses, redirects or other non-shell navigations.
+          if (res.ok && res.status === 200 && type.startsWith('text/html')) {
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put('/', copy));
+          }
           return res;
         })
         .catch(() => caches.match('/'))

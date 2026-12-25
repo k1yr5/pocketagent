@@ -7,7 +7,7 @@
     <a href="#quickstart"><img src="https://img.shields.io/badge/node-20%2B-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node 20+"></a>
     <img src="https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript strict">
     <img src="https://img.shields.io/badge/runtime%20deps-1%20(qrcode--terminal)-5eead4?style=flat-square" alt="One runtime dependency">
-    <img src="https://img.shields.io/badge/tests-43%20passing-4ade80?style=flat-square" alt="Tests">
+    <img src="https://img.shields.io/badge/tests-48%20passing-4ade80?style=flat-square" alt="Tests">
     <img src="https://img.shields.io/badge/PWA-installable-5a0fc8?style=flat-square" alt="Installable PWA">
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT license"></a>
   </p>
@@ -363,7 +363,7 @@ npm test             # builds, then runs node:test on dist/test/*.test.js
 node dist/src/cli.js serve --agent sim
 ```
 
-**Tests — 43 passing on Node 26 / Windows, run via `npm test`:**
+**Tests — 48 passing on Node 26 / Windows, run via `npm test`:**
 
 | File | Covers |
 |---|---|

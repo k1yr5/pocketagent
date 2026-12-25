@@ -6,6 +6,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import zlib from 'node:zlib';
 import { stripAnsi } from '../src/ansi.js';
+import { SW_JS } from '../src/pwa.js';
 import { startServer, type PocketAgentServer, type ServeOptions } from '../src/server.js';
 import type { OutputLine, SessionSnapshot } from '../src/types.js';
 import { makeTempDir, rmDir, sleep, waitFor } from './helpers.js';
@@ -816,4 +817,115 @@ test('diff endpoint: git diff inside a repo, mock diff outside, sim always mock'
   } finally {
     await stopTest(srv);
   }
+});
+
+interface FakeSwResponse {
+  status: number;
+  ok: boolean;
+  body: string;
+  headers: { get(name: string): string | null };
+  clone(): FakeSwResponse;
+}
+
+function fakeSwResponse(status: number, body: string, contentType: string): FakeSwResponse {
+  return {
+    status,
+    ok: status >= 200 && status < 300,
+    body,
+    headers: { get: (name: string) => (name.toLowerCase() === 'content-type' ? contentType : null) },
+    clone() {
+      return fakeSwResponse(status, body, contentType);
+    },
+  };
+}
+
+test('service worker only caches successful HTML navigations as the offline shell', async () => {
+  const listeners = new Map<string, (event: any) => void>();
+  const shell = fakeSwResponse(200, '<!doctype html><title>pocketagent</title>', 'text/html; charset=utf-8');
+  const store = new Map<string, FakeSwResponse>([['/', shell]]);
+  const cache = {
+    put: async (key: string, value: FakeSwResponse): Promise<void> => {
+      store.set(String(key), value);
+    },
+    match: async (key: string): Promise<FakeSwResponse | undefined> => store.get(String(key)),
+    addAll: async (): Promise<void> => {},
+  };
+  const caches = {
+    open: async (): Promise<typeof cache> => cache,
+    match: async (key: string): Promise<FakeSwResponse | undefined> => store.get(String(key)),
+    keys: async (): Promise<string[]> => ['pocketagent-shell-v1'],
+    delete: async (): Promise<boolean> => true,
+  };
+  const self = {
+    location: { origin: 'https://app.test' },
+    addEventListener: (type: string, fn: (event: any) => void): void => {
+      listeners.set(type, fn);
+    },
+    skipWaiting: async (): Promise<void> => {},
+    clients: { claim: async (): Promise<void> => {} },
+  };
+  let network: () => Promise<FakeSwResponse> = async () => shell;
+  const sandbox = {
+    self,
+    caches,
+    fetch: () => network(),
+    URL,
+    Promise,
+    console,
+  };
+  vm.runInNewContext(SW_JS, sandbox);
+  assert.ok(listeners.has('fetch'), 'service worker registered a fetch handler');
+
+  const flush = async (): Promise<void> => {
+    await new Promise<void>((resolve) => setImmediate(resolve));
+  };
+  const navigate = async (pathname: string, response: () => Promise<FakeSwResponse>): Promise<FakeSwResponse> => {
+    network = response;
+    let responded: Promise<FakeSwResponse> | undefined;
+    listeners.get('fetch')?.({
+      request: { method: 'GET', url: `https://app.test${pathname}`, mode: 'navigate' },
+      respondWith: (p: Promise<FakeSwResponse>) => {
+        responded = p;
+      },
+    });
+    assert.ok(responded, `navigate ${pathname} respondWith called`);
+    const out = await responded!;
+    await flush();
+    return out;
+  };
+
+  // 404 JSON navigation is passed through but must not replace the cached shell.
+  const r404 = await navigate('/no-such-page', async () =>
+    fakeSwResponse(404, '{"error":"not_found"}', 'application/json; charset=utf-8'),
+  );
+  assert.equal(r404.status, 404);
+  assert.equal(store.get('/'), shell, '404 JSON navigation must not poison the cached shell');
+
+  // Error pages, redirects and 200 JSON navigations must not be cached as the shell either.
+  const r500 = await navigate('/err', async () => fakeSwResponse(500, '<html>oops</html>', 'text/html'));
+  assert.equal(r500.status, 500);
+  assert.equal(store.get('/'), shell, '500 HTML navigation must not be cached as the shell');
+  const r302 = await navigate('/old', async () => fakeSwResponse(302, '', 'text/html'));
+  assert.equal(r302.status, 302);
+  assert.equal(store.get('/'), shell, 'redirect navigation must not be cached as the shell');
+  const rJson = await navigate('/manifest.webmanifest', async () =>
+    fakeSwResponse(200, '{"name":"PocketAgent"}', 'application/manifest+json'),
+  );
+  assert.equal(rJson.status, 200);
+  assert.equal(store.get('/'), shell, '200 JSON navigation must not be cached as the shell');
+
+  // Offline navigation falls back to the intact shell.
+  const offline = await navigate('/?offline=1', async () => {
+    throw new TypeError('Failed to fetch');
+  });
+  assert.equal(offline, shell, 'offline fallback serves the cached app shell');
+
+  // A successful HTML shell navigation refreshes the cached '/' entry.
+  const fresh = fakeSwResponse(200, '<!doctype html><title>pocketagent v2</title>', 'text/html; charset=utf-8');
+  const ok = await navigate('/', async () => fresh);
+  assert.equal(ok.status, 200);
+  await flush();
+  assert.equal(store.get('/')?.body, fresh.body, 'successful HTML navigation updates the cached shell');
+  assert.equal(store.get('/')?.status, 200);
+  assert.notEqual(store.get('/'), shell);
 });
