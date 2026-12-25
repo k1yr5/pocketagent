@@ -23,10 +23,10 @@ pocketagent drives agent CLIs you already have installed and logged in. It does 
 | Pick this agent | What pocketagent runs | Notes |
 | --- | --- | --- |
 | **Sim** | nothing — built-in demo | No key, no CLI, no files touched. Best first run. |
-| **Claude Code** | `claude -p --permission-mode acceptEdits` | Prompt goes to stdin; install with `npm install -g @anthropic-ai/claude-code`. |
-| **Codex** | `codex exec --full-auto -` | Prompt goes to stdin; install with `npm install -g @openai/codex`. |
-| **OpenCode** | `opencode run "<prompt>"` | Prompt passed as an argument per run; install with `npm install -g opencode-ai`. |
-| **Gemini CLI** | `gemini -p "<prompt>"` | Prompt passed as an argument per run; install with `npm install -g @google/gemini-cli`. |
+| **Claude Code** | `claude -p --permission-mode acceptEdits` | Prompt goes to stdin; file edits are auto-approved, other tools follow your Claude settings. Install with `npm install -g @anthropic-ai/claude-code`. |
+| **Codex** | `codex exec --sandbox workspace-write --skip-git-repo-check -` | Prompt goes to stdin; writes are confined to the workspace sandbox. Install with `npm install -g @openai/codex`. |
+| **OpenCode** | `opencode run --auto "<prompt>"` | Prompt passed as an argument per run; `--auto` auto-approves everything not explicitly denied. Install with `npm install -g opencode-ai`. |
+| **Gemini CLI** | `gemini --output-format text --approval-mode auto_edit --skip-trust -p "<prompt>"` | Prompt passed as an argument per run; `auto_edit` allows file edits while shell commands stay blocked. Install with `npm install -g @google/gemini-cli`. |
 | **Custom command…** | Whatever command line you type | Sent prompt lines go to stdin for long-lived agents, or replace `{prompt}` in the arguments per run. |
 
 Run `pocketagent doctor` to see which CLIs are on your `PATH`, whether the current folder is a git repo, which network addresses (LAN / Tailscale) were detected and whether port 8787 is free. The agent's own login or environment variables (for example `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`) provide model access; pocketagent just passes its environment through.
@@ -148,10 +148,12 @@ It does **not** touch your source files and does **not** run `npm test`. Its onl
 
 Because pocketagent has no permission-prompt UI. Its built-in profiles are configured for autonomous, non-interactive runs:
 
-- Claude Code: `claude -p --permission-mode acceptEdits`
-- Codex: `codex exec --full-auto -`
+- Claude Code: `claude -p --permission-mode acceptEdits` — file edits are auto-approved; other tools follow your Claude settings / `--allowedTools`.
+- Codex: `codex exec --sandbox workspace-write --skip-git-repo-check -` — writes are confined to the workspace sandbox.
+- OpenCode: `opencode run --auto "<prompt>"` — `--auto` auto-approves everything not explicitly denied.
+- Gemini CLI: `gemini --output-format text --approval-mode auto_edit --skip-trust -p "<prompt>"` — file edits are auto-approved, shell commands stay blocked.
 
-The prompt queue is a work queue, not an approval gate: prompts you send while the agent is working wait their turn and run automatically when the current job finishes. The agent's own sandbox and approval settings (if any) apply, but nothing in pocketagent stops a tool call to ask "allow this?".
+The prompt queue is a work queue, not an approval gate: prompts you send while the agent is working wait their turn and run automatically when the current job finishes. The agent's own sandbox and approval settings (if any) apply, but nothing in pocketagent stops a tool call to ask "allow this?". Also note that for the argument-based profiles (OpenCode, Gemini, custom `{prompt}` commands), the prompt is passed on the command line and is briefly visible in the operating system's process list; the stdin-based profiles keep prompts out of argv.
 
 If you want step-by-step command approval on your phone, use an agent that prompts interactively inside a terminal-oriented tool (dsh-Go, t3code, Happy-style clients, or SSH + tmux), or wire up a custom interactive command. With pocketagent, the safety net is: work in version control, keep tasks small, watch the live output, keep a hand near **Stop**, and review the **Diff** tab afterwards.
 

@@ -10,7 +10,7 @@ No API key, no Claude/Codex install, no editing tricks beyond trimming typing pa
 
 ## Before you hit record
 
-1. **Install:** `npm install -g pocketagent` (Node 20+). Run `pocketagent doctor` once to confirm you're ready.
+1. **Install from source:** pocketagent is not on npm yet. Clone the repository, then run `npm install`, `npm run build`, and `npm link` (Node 20+). That puts `pocketagent` on your `PATH`; `pocketagent doctor` confirms you're ready.
 2. **Network:** Tailscale on the PC and phone (recommended; `--bind 100.x.y.z`). On a trusted home Wi-Fi network, `--host` works identically for this demo. Have the exact Tailscale IP handy from `tailscale ip -4`.
 3. **Clean slate:** delete or move any old `.pocketagent` folder in the demo directory so the phone starts on "No sessions yet". Use an empty folder, e.g. `mkdir C:\demo\acme-api; cd C:\demo\acme-api`.
 4. **Phone:** install nothing; open Chrome/Safari and clear site data for the pocketagent origin so the QR scan is a genuine first pairing (optional — you can also pre-pair and skip the scan).
@@ -50,7 +50,7 @@ Replace `100.x.y.z` with your Tailscale IP (`--host` instead of `--bind …` wor
 | **0:30–0:34** | Phone: tap **Diff** tab. | Pill reads **`mock diff · 2 files`**. Colored unified diff reveals `GreetOptions`, the trim fallback and the new tests. Slow scroll of two or three added lines. Tap **Refresh** once if it looks good. | **Caption:** *Check the diff from the couch. Real agents show `git diff`.* |
 | **0:34–0:38** | Tap the **>_ pocketagent** brand to return to Sessions. | One card: **`greet: excited option`**, meta `sim · C:\demo\acme-api · just now`, pill **stopped** (the first run finished on its own; the queued second run is the one you stopped). Hold on the card. | **Caption:** *Result, status and transcript — saved on your machine.* |
 | **0:38–0:41** | PC terminal. | Run `pocketagent sessions` (or show `.pocketagent/sessions/`). The table lists the session; cut to the `.jsonl` file for one beat. | **Caption:** *Transcripts live in `.pocketagent/` on your PC. No cloud.* |
-| **0:41–0:45** | End card: `assets/banner.svg` + URL-safe text overlay. | Static. | **Text:** `npm install -g pocketagent` · *Self-hosted · localhost-first · Tailscale-ready · MIT* · **Your agent is at the desk. You are on the couch.** |
+| **0:41–0:45** | End card: `assets/banner.svg` + URL-safe text overlay. | Static. | **Text:** `npm install · npm run build · npm link` (install from source) · *Self-hosted · localhost-first · Tailscale-ready · MIT* · **Your agent is at the desk. You are on the couch.** |
 
 **Timing check:** the sim run is 17 lines at 450 ms ≈ 7.7 s, so a prompt sent at 0:16.5 finishes around 0:24.5, the queued follow-up starts immediately and is stopped about 2.5 s later. If your take drifts, stretch the Diff shot by one second rather than rushing Stop.
 
@@ -88,7 +88,7 @@ Replace `100.x.y.z` with your Tailscale IP (`--host` instead of `--bind …` wor
 | 0:08–0:10 | `Queued #1` appears while streaming | *Queue the follow-up.* |
 | 0:10–0:12 | Tap Stop → `■ Stopped by user.` | *Stop a runaway from the sofa.* |
 | 0:12–0:14 | Diff tab with `mock diff · 2 files` | *Check the diff.* |
-| 0:14–0:15 | Banner end card | *`npm install -g pocketagent` — self-hosted PWA. Tailscale-ready.* |
+| 0:14–0:15 | Banner end card | *Install from source: `npm install && npm run build && npm link` — self-hosted PWA. Tailscale-ready.* |
 
 ---
 
@@ -100,7 +100,7 @@ Replace `100.x.y.z` with your Tailscale IP (`--host` instead of `--bind …` wor
 >
 > pocketagent is a self-hosted Node server + installable PWA that lets you drive Claude Code, Codex, OpenCode, Gemini or the built-in sim from your phone: scan a QR, watch the live terminal, queue prompts, hit Stop, review the diff. No app store, no account, no relay. Localhost-first; Tailscale-ready for away-from-home.
 >
-> 45-second demo below. `npm install -g pocketagent`
+> 45-second demo below. Install from source today: clone the repo, then `npm install && npm run build && npm link`.
 
 **Hashtags (optional, pick 3–4):** `#codingagents` `#claudecode` `#codex` `#selfhosted` `#tailscale` `#pwa` `#devtools`
 

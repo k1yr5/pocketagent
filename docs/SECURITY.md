@@ -180,13 +180,13 @@ This is the part where marketing and reality diverge in most tools, so here is e
 | Agent name | Mode | Command spawned | Prompt delivery |
 | --- | --- | --- | --- |
 | `sim` (also `echo`) | built-in | *none* — scripted locally | never leaves the server |
-| `claude` | stdin one-shot | `claude -p --permission-mode acceptEdits` | written to stdin, stdin closed |
-| `codex` | stdin one-shot | `codex exec --full-auto -` | written to stdin, stdin closed |
-| `opencode` | arg one-shot | `opencode run` + prompt as one argument | substituted for `{prompt}` in argv |
-| `gemini` | arg one-shot | `gemini -p` + prompt as one argument | substituted for `{prompt}` in argv |
+| `claude` | stdin one-shot | `claude -p --permission-mode acceptEdits` | written to stdin, stdin closed. Auto-approves file edits; other tools follow your Claude settings / `--allowedTools`. |
+| `codex` | stdin one-shot | `codex exec --sandbox workspace-write --skip-git-repo-check -` | written to stdin, stdin closed. Writes are confined to the workspace sandbox. |
+| `opencode` | arg one-shot | `opencode run --auto` + prompt as one argument | substituted for `{prompt}` in argv. `--auto` auto-approves anything not explicitly denied. |
+| `gemini` | arg one-shot | `gemini --output-format text --approval-mode auto_edit --skip-trust -p` + prompt as one argument | substituted for `{prompt}` in argv. `auto_edit` allows file edits; shell commands stay blocked. |
 | any other string | custom | parsed as `command arg1 arg2 …` | stdin lines if long-lived, or `{prompt}` substitution per run |
 
-Agent names are matched case-insensitively first; anything that is not `sim`, `claude`, `codex`, `opencode` or `gemini` is parsed as a custom command line (quotes and backslash escapes are supported). A custom spec containing `{prompt}` runs one-shot per prompt with `{prompt}` replaced by the prompt text; otherwise the process is long-lived and each prompt is written as a line to stdin.
+Agent names are matched case-insensitively first; anything that is not `sim`, `claude`, `codex`, `opencode` or `gemini` is parsed as a custom command line (quotes and backslash escapes are supported). A custom spec containing `{prompt}` runs one-shot per prompt with `{prompt}` replaced by the prompt text; otherwise the process is long-lived and each prompt is written as a line to stdin. Vendor CLIs change flags frequently; these are the defaults this version ships, and any of them can be overridden with a custom command line.
 
 ### The allowlist is not enforced at session creation
 
@@ -205,12 +205,13 @@ If you need a narrower blast radius, enforce it at the OS level: run pocketagent
 - **On macOS and Linux**, commands are spawned directly (`spawn(command, args)`), never through a shell, and the custom command line is tokenized by pocketagent's own parser. Shell metacharacters in a prompt have no special meaning because the prompt is not parsed by a shell: it goes to stdin, or as a single argv element for arg-one-shot profiles.
 - **On Windows**, npm-installed CLIs are `.cmd` shims that require a shell, so every non-sim agent is started through `cmd.exe` with each argument wrapped and quoted by pocketagent. For **stdin-based profiles** (`claude`, `codex`, and long-lived custom agents), prompts are still written to stdin and never touch the command line. For **arg-one-shot profiles** (`opencode`, `gemini`, and custom specs containing `{prompt}`), the prompt becomes part of the `cmd.exe` command line. That is a residual sharp edge: a prompt containing a double quote can break out of argument quoting, and `%VAR%` references inside double quotes are expanded by `cmd.exe`. On Windows, prefer the stdin-based profiles (`claude`, `codex`) or custom agents without `{prompt}`, and avoid feeding untrusted text to the arg-one-shot profiles until this path is hardened.
 - **Which binary runs** is resolved through your normal command lookup / `PATH` on Windows (`cmd.exe`) and at spawn time on POSIX. pocketagent does not pin binaries to absolute paths. Protect your `PATH` and installed global packages like you protect your shell.
+- **Prompts in argv are visible to local processes.** For arg-one-shot profiles (`opencode`, `gemini`, and custom specs containing `{prompt}`), the prompt is passed as a command-line argument and is therefore briefly visible in the OS process list (Task Manager, `ps`, `/proc`) to other processes running as the same user or an administrator. Stdin-based profiles (`claude`, `codex`, long-lived custom agents) keep prompts out of argv. Don't put secrets in prompts if other local users share the machine.
 
 ### Environment and permissions
 
 - Agents inherit the server's full environment, with `POCKETAGENT_SESSION_ID` added and `TERM=xterm-256color`, `COLORTERM=truecolor`, `FORCE_COLOR=1` set (`NO_COLOR` is removed) so ANSI output survives. Model API keys and any other environment secrets you launch `serve` with are visible to every agent and every custom command.
 - Processes run as your user, with no privilege dropping, no seccomp/AppContainer sandbox and no PTY. To reduce exposure, launch pocketagent from a shell that has only the credentials the agent actually needs, and do not run it as Administrator/root.
-- **There are no approval prompts.** pocketagent does not intercept or gate tool calls. The `claude` profile uses `--permission-mode acceptEdits` and the `codex` profile uses `--full-auto`; both let the agent edit files and act without asking you first. The phone shows you what happened; it does not ask "allow this command?". Review the Diff tab and use version control. If you need human-in-the-loop command approval, that has to come from the agent CLI itself or a different tool.
+- **There are no approval prompts.** pocketagent does not intercept or gate tool calls. Every built-in profile is configured for headless operation: `claude` uses `--permission-mode acceptEdits` (file edits auto-approved; other tools follow your Claude settings), `codex` runs with `--sandbox workspace-write`, `opencode` uses `--auto` (everything not explicitly denied is auto-approved), and `gemini` uses `--approval-mode auto_edit` with shell commands blocked. None of them ask pocketagent for permission. The phone shows you what happened; it does not ask "allow this command?". Review the Diff tab and use version control. If you need human-in-the-loop command approval, use the agent's own interactive interface in a different tool (or override the profile with a custom command line).
 
 ---
 
@@ -312,7 +313,7 @@ pocketagent 0.1.0 has not been through a third-party security audit. These are t
 - **No secret redaction** in streams, transcripts or diffs.
 - **Unbounded on-disk logs.** The in-memory buffer is capped at 2,000 lines, but `.jsonl` files grow until a session is deleted, and nothing expires automatically.
 - **Single fixed-window rate limiter per IP.** No global cap, no SSE connection cap, shared bucket behind a loopback proxy, no lockout policy beyond 429s.
-- **No interactive approval UI.** Headless auto-approve flags are baked into the Claude Code and Codex profiles.
+- **No interactive approval UI.** Built-in agent profiles are non-interactive by design: Claude Code auto-accepts edits, Codex runs in a workspace-write sandbox, OpenCode runs with `--auto`, and Gemini uses `auto_edit` (shell commands stay blocked). None of them ask pocketagent for approval.
 - **No logout/revocation per device.** Rotation means restarting with a new token.
 - **No built-in audit log** of API requests beyond what sessions record (prompts and stop actions appear in transcripts as prompt/system lines; list/diff/info reads are not logged).
 

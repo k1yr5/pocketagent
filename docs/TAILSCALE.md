@@ -38,7 +38,7 @@ The free Tailscale Personal plan is more than enough for one phone and one PC; c
 
 ## What you need
 
-- A Windows 11 PC with [Node.js 20 or newer](https://nodejs.org) and `pocketagent` installed (`npm install -g pocketagent`).
+- A Windows 11 PC with [Node.js 20 or newer](https://nodejs.org) and `pocketagent` installed from source. pocketagent is not on npm yet: clone the repository, then run `npm install`, `npm run build`, and `npm link` so the `pocketagent` command is on your `PATH` (or call `node dist/src/cli.js` in its place). Run `pocketagent doctor` once to confirm everything is in place.
 - An Android phone (Android 9+) or an iPhone (iOS 15+).
 - A free Tailscale account (sign in with Google, Microsoft, GitHub, or email).
 - Optional: a coding-agent CLI such as Claude Code, Codex, OpenCode or Gemini on the PC. For your first run, the built-in `sim` agent needs nothing.
@@ -127,6 +127,7 @@ Notes for Option B:
 - `tailscale serve` serves **only** within your tailnet. Do not run `tailscale funnel`; Funnel would publish the app to the public internet.
 - Because Serve connects to pocketagent from `127.0.0.1`, every tailnet client shares one rate-limit bucket (180 API requests per minute by default). That is plenty for one phone; if you share the tailnet with many devices, be aware.
 - If `tailscale serve --bg 8787` errors about HTTPS not being enabled, turn on HTTPS Certificates in the admin console (step 2) and retry.
+- For a Linux/systemd unit, firewall notes and more on Serve, see [`examples/tailscale-serve.md`](../examples/tailscale-serve.md) in this repository.
 
 ---
 

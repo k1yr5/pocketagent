@@ -2,7 +2,7 @@
 
 This is a walkthrough of a real pocketagent session as it actually behaves in version 0.1.0: the commands you type, the labels you see on the phone, and what happens under the hood at each step. Nothing here needs an API key — the story runs in **sim mode**, the built-in demo agent, with one small custom command to show what Stop does to a real process.
 
-**Cast:** Maya, a developer on Windows 11. Her Android phone (a Pixel 9). A desktop PC with Node.js 20+, `pocketagent` installed globally, and Tailscale running on both devices. Her project folder is `C:\Users\maya\projects\acme-api`.
+**Cast:** Maya, a developer on Windows 11. Her Android phone (a Pixel 9). A desktop PC with Node.js 20+, `pocketagent` installed from source (`npm install`, `npm run build`, `npm link`), and Tailscale running on both devices. Her project folder is `C:\Users\maya\projects\acme-api`.
 
 **Why sim mode first:** `sim` streams a scripted, ANSI-colored coding session — reading a prompt, exploring two files, editing `greet()`, running tests, reporting a result — and writes a mock unified diff. It never touches her real source files and needs no agent CLI or key. It is the fastest way to see the whole loop: pair, prompt, queue, stop, diff.
 
@@ -122,7 +122,7 @@ She taps **Send**. The server accepts it with `202` and returns `position: 1, qu
 - The status pill updates to **working · 1 queued**.
 - Her queued prompt is held in memory in FIFO order. When the first job finishes, the server automatically promotes it, writes it to the transcript as her next prompt bubble, and starts the next job.
 
-**The honest version of "approving" the follow-up:** pocketagent does not have agent permission prompts. Its Claude Code and Codex profiles run headless with auto-approve flags (`--permission-mode acceptEdits`, `--full-auto`) and there is no Approve/Deny dialog for tool use. The moment of approval here is a human one: she reads the pending row — `Queued #1 · Now add a changelog entry…` — decides it is still the right next step, and lets it run. If she changed her mind, **Stop** is the reject button: it clears every queued prompt along with the active job.
+**The honest version of "approving" the follow-up:** pocketagent does not have agent permission prompts. Its built-in Claude Code, Codex, OpenCode and Gemini profiles run headless with non-interactive approval settings (`--permission-mode acceptEdits`, a workspace-write sandbox, `--auto`, and `auto_edit` with shell commands blocked), and there is no Approve/Deny dialog for tool use. The moment of approval here is a human one: she reads the pending row — `Queued #1 · Now add a changelog entry…` — decides it is still the right next step, and lets it run. If she changed her mind, **Stop** is the reject button: it clears every queued prompt along with the active job.
 
 The second sim run starts on its own and runs the same scripted pattern for the changelog prompt. When it finishes, the queue is empty and the status pill returns to **ready**.
 
@@ -263,10 +263,12 @@ Once the loop makes sense in sim mode, swap the agent. The profile table in the 
 | --- | --- | --- |
 | `sim` | nothing (built-in) | scripted locally, ~70 ms per line by default |
 | `claude` | `claude -p --permission-mode acceptEdits` | written to stdin, then stdin is closed |
-| `codex` | `codex exec --full-auto -` | written to stdin, then stdin is closed |
-| `opencode` | `opencode run "{prompt}"` | substituted into the argument for each run |
-| `gemini` | `gemini -p "{prompt}"` | substituted into the argument for each run |
+| `codex` | `codex exec --sandbox workspace-write --skip-git-repo-check -` | written to stdin, then stdin is closed |
+| `opencode` | `opencode run --auto "{prompt}"` | substituted into the argument for each run |
+| `gemini` | `gemini --output-format text --approval-mode auto_edit --skip-trust -p "{prompt}"` | substituted into the argument for each run |
 | custom | the exact command line you supplied | stdin lines for long-lived processes, or `{prompt}` substitution per run |
+
+Vendor CLIs change their flags often; if one has drifted, run `pocketagent doctor`, check `your-agent --help`, and override the profile with a custom command line.
 
 ```powershell
 # Claude Code in the project; phone on the same Wi-Fi for tonight
