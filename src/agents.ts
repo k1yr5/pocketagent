@@ -163,7 +163,7 @@ export function resolveAgentProfile(spec?: string, defaultAgent = 'sim'): AgentP
   if (lower === 'sim' || lower === 'echo') {
     return { kind: 'sim', label: 'sim', spec: 'sim', mode: 'sim' };
   }
-  const knownEntry = KNOWN_PROFILES[lower];
+  const knownEntry = Object.prototype.hasOwnProperty.call(KNOWN_PROFILES, lower) ? KNOWN_PROFILES[lower] : undefined;
   if (knownEntry && knownEntry.mode !== 'sim') {
     return {
       kind: lower as AgentKind,

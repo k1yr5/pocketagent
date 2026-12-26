@@ -99,3 +99,17 @@ test('resolveAgentProfile treats other specs as custom interactive or arg-onesho
     (err: unknown) => err instanceof PocketAgentError && err.statusCode === 400,
   );
 });
+
+test('resolveAgentProfile does not treat Object.prototype names as known agents', () => {
+  const ctor = resolveAgentProfile('constructor');
+  assert.equal(ctor.kind, 'custom');
+  assert.equal(ctor.command, 'constructor');
+  assert.equal(ctor.mode, 'interactive');
+  assert.equal(ctor.label, 'constructor');
+
+  const proto = resolveAgentProfile('__proto__');
+  assert.equal(proto.kind, 'custom');
+  assert.equal(proto.command, '__proto__');
+  assert.equal(proto.mode, 'interactive');
+  assert.equal(proto.label, '__proto__');
+});
