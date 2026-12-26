@@ -18,6 +18,23 @@ test('isTailscaleIp accepts the 100.64.0.0/10 range and nothing next to it', () 
   assert.equal(isTailscaleIp('100.128.0.1'), false);
   assert.equal(isTailscaleIp('192.168.1.20'), false);
   assert.equal(isTailscaleIp('not-an-ip'), false);
+  // Number('') is 0 and Number('0x40') is 64, so these malformed strings used
+  // to be classified as Tailscale addresses.
+  for (const bad of [
+    '100.64.0.',
+    '100.64.0.999',
+    '100.64.0.-1',
+    '100.64.0.+1',
+    '100.64.0.1 ',
+    '100. 64.0.1',
+    '100.0x40.0.1',
+    '100.64.0',
+    '100.64.0.1.5',
+    '100.64.0.01',
+  ]) {
+    assert.equal(isTailscaleIp(bad), false, `isTailscaleIp(${JSON.stringify(bad)})`);
+  }
+  assert.equal(isTailscaleIp('100.64.0.255'), true);
 });
 
 test('isPrivateLanIp matches the RFC 1918 ranges only', () => {
@@ -30,6 +47,22 @@ test('isPrivateLanIp matches the RFC 1918 ranges only', () => {
   assert.equal(isPrivateLanIp('8.8.8.8'), false);
   assert.equal(isPrivateLanIp('100.64.0.1'), false);
   assert.equal(isPrivateLanIp('10.0.0'), false);
+  for (const bad of [
+    '10.0.0.',
+    '10.0.0.256',
+    '10..0.1',
+    '10.0.0.-1',
+    '010.0.0.1',
+    '0x0a.0.0.1',
+    '172.16.0.300',
+    '192.168.1.256',
+    '192.168.1.',
+  ]) {
+    assert.equal(isPrivateLanIp(bad), false, `isPrivateLanIp(${JSON.stringify(bad)})`);
+  }
+  assert.equal(isPrivateLanIp('172.16.0.255'), true);
+  assert.equal(isPrivateLanIp('192.168.0.0'), true);
+  assert.equal(isPrivateLanIp('10.255.255.255'), true);
 });
 
 test('host classification helpers treat loopback and wildcard bind hosts consistently', () => {
