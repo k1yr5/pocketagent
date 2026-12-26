@@ -188,6 +188,12 @@ function parseSgrParams(raw: string): number[] {
     if (group.includes(':')) {
       const subs = group.split(':');
       const head = Number(subs[0] === '' ? 0 : subs[0]);
+      if (head === 4) {
+        // 4:0 turns underline off; 4:1..4:5 select single, double, curly, dotted or dashed underline.
+        // Emit one code for the whole group so the style digit is never read as its own SGR code.
+        out.push(subs[1] === '0' ? 24 : 4);
+        continue;
+      }
       out.push(head);
       if (head === 38 || head === 48 || head === 58) {
         // 38:5:n / 38:2:colorspace:r:g:b (the color-space id may be empty)
@@ -199,8 +205,6 @@ function parseSgrParams(raw: string): number[] {
           const rgb = rest.length >= 4 ? rest.slice(1, 4) : rest.slice(0, 3);
           out.push(2, Number(rgb[0] ?? 0), Number(rgb[1] ?? 0), Number(rgb[2] ?? 0));
         }
-      } else {
-        for (const s of subs.slice(1)) out.push(Number(s === '' ? 0 : s));
       }
     } else {
       out.push(Number(group === '' ? 0 : group));
