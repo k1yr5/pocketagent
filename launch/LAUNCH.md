@@ -110,7 +110,7 @@ Under the hood, boring on purpose:
 • 1 runtime dependency
 • single embedded HTML PWA, zero CDN
 • PNG icons generated in pure TS (zlib + CRC32)
-• 48 `node:test` tests incl. real child processes
+• 50 `node:test` tests incl. real child processes
 
 **6/**
 
@@ -216,7 +216,7 @@ pocketagent doctor
 pocketagent serve --agent sim
 ```
 
-Tests: 48 `node:test` tests (`npm test`) including real child processes, SSE replay, auth, rate limiting, diff and the HTTP API on an ephemeral port. Not tested in CI: actual vendor CLIs, real mobile PWA install, real Tailscale TLS.
+Tests: 50 `node:test` tests (`npm test`) including real child processes, SSE replay, auth, rate limiting, diff and the HTTP API on an ephemeral port. Not tested in CI: actual vendor CLIs, real mobile PWA install, real Tailscale TLS.
 
 Feedback from self-hosters especially welcome on: auth/rate-limit design, what would make it fit your setup (reverse proxy headers? basic auth? container image?), and what to tackle next — push notifications, E2E relay, voice input are on the roadmap. Repo: `<repo-url>`.
 
