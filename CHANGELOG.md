@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `truncateDiff` no longer splits a multi-byte UTF-8 character at the byte cap. On a long line without a newline, a cut that landed inside a character left a stray U+FFFD replacement character at the end of the truncated diff; the partial sequence is now dropped whole.
 - `isTailscaleIp` and `isPrivateLanIp` now require four plain decimal octets in 0-255 instead of converting each part with `Number()`. Malformed strings such as `100.64.0.`, `100.0x40.0.1`, `10.0.0.999` or `010.0.0.1` no longer count as Tailscale or private LAN addresses.
 - `launch/LAUNCH.md` now gives the test count as 59 in all three places; it still said 48 in the `--agent sim` bullet and 50 in the architecture sketch and the verification note.
 - `ansiToHtml` consumes SGR 58 (underline color) parameters instead of re-reading them as SGR codes, so `\x1b[58;5;1m` no longer turns bold on and `\x1b[1;58;2;255;0;0m` no longer resets the style.

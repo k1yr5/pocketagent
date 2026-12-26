@@ -63,6 +63,26 @@ test('truncateDiff keeps output under the byte cap and flags truncation', () => 
   assert.ok(big.startsWith(cut.diff.split('\n... (diff truncated')[0] ?? ''));
 });
 
+test('truncateDiff does not split a multi-byte UTF-8 character at the byte cap', () => {
+  // One long line with no newline: 200 bytes lands inside the 67th 3-byte euro sign.
+  const euros = truncateDiff('€'.repeat(120), 200);
+  assert.equal(euros.truncated, true);
+  assert.ok(!euros.diff.includes('\uFFFD'));
+  const keptEuros = euros.diff.split('\n... (diff truncated')[0] ?? '';
+  assert.equal(keptEuros, '€'.repeat(66));
+  assert.equal(Buffer.byteLength(keptEuros, 'utf8'), 198);
+
+  // A 4-byte emoji that straddles the cap is dropped whole as well.
+  const emoji = truncateDiff('😀'.repeat(60), 10);
+  const keptEmoji = emoji.diff.split('\n... (diff truncated')[0] ?? '';
+  assert.equal(keptEmoji, '😀😀');
+  assert.ok(!emoji.diff.includes('\uFFFD'));
+
+  // Complete characters at the boundary are still kept.
+  const exact = truncateDiff('é'.repeat(100), 20);
+  assert.equal(exact.diff.split('\n... (diff truncated')[0] ?? '', 'é'.repeat(10));
+});
+
 test('git repositories return real git diff (clean, modified, staged)', (t) => {
   if (!gitAvailable()) {
     t.skip('git is not installed');
