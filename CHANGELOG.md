@@ -8,10 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- Unit tests for the exported network helpers (`isTailscaleIp`, `isPrivateLanIp`, `isLoopbackHost`, `isWildcardHost`, `normalizePublicUrl`, `buildAccessUrls`) and the fixed-window `RateLimiter` in `test/network.test.ts`. The suite is now 61 tests.
+- Unit tests for the exported network helpers (`isTailscaleIp`, `isPrivateLanIp`, `isLoopbackHost`, `isWildcardHost`, `normalizePublicUrl`, `buildAccessUrls`) and the fixed-window `RateLimiter` in `test/network.test.ts`, plus loopback/wildcard bind-host classification for 127.0.0.0/8 and bracketed or expanded IPv6 forms. The suite is now 62 tests.
 
 ### Fixed
 
+- `isLoopbackHost` only recognised `127.0.0.1`, so `--bind 127.0.0.2` (or `[::1]`, `0:0:0:0:0:0:0:1`, `::ffff:127.0.0.2`) was treated as a LAN address: the QR code pointed phones at a loopback-only URL and the "Phones cannot reach 127.0.0.1" note was dropped. Loopback detection now covers the whole 127.0.0.0/8 range and those IPv6 forms, and `isWildcardHost` accepts bracketed or expanded `::`.
 - Agent names that also exist on `Object.prototype` (`--agent constructor`, `--agent __proto__`) now resolve as ordinary custom commands. They used to match inherited properties of `KNOWN_PROFILES` and crash with `TypeError: knownEntry.args is not iterable`.
 - `truncateDiff` no longer splits a multi-byte UTF-8 character at the byte cap. On a long line without a newline, a cut that landed inside a character left a stray U+FFFD replacement character at the end of the truncated diff; the partial sequence is now dropped whole.
 - `isTailscaleIp` and `isPrivateLanIp` now require four plain decimal octets in 0-255 instead of converting each part with `Number()`. Malformed strings such as `100.64.0.`, `100.0x40.0.1`, `10.0.0.999` or `010.0.0.1` no longer count as Tailscale or private LAN addresses.
