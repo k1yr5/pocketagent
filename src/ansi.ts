@@ -275,6 +275,10 @@ function applySgr(state: StyleState, rawParams: string): void {
       i += Math.max(0, ext.consumed);
     } else if (code === 49) {
       state.bg = undefined;
+    } else if (code === 58) {
+      // Underline colour (58;5;n / 58;2;r;g;b): consumed, not rendered, so its arguments cannot leak as SGR codes.
+      const ext = readExtendedColor(params, i + 1);
+      i += Math.max(0, ext.consumed);
     } else if (code >= 90 && code <= 97) {
       state.fg = ANSI_BRIGHT[code - 90];
     } else if (code >= 100 && code <= 107) {

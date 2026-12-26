@@ -38,6 +38,13 @@ test('ansiToHtml handles 256-color, truecolor and colon sub-parameters', () => {
   assert.equal(ansiToHtml('\x1b[38:5:196mD\x1b[0m'), '<span style="color:#ff0000">D</span>');
 });
 
+test('ansiToHtml consumes SGR 58 underline-color parameters instead of applying them', () => {
+  assert.equal(ansiToHtml('\x1b[58;5;1mX\x1b[0m'), 'X');
+  assert.equal(ansiToHtml('\x1b[58:5:1mX\x1b[0m'), 'X');
+  assert.equal(ansiToHtml('\x1b[1;58;2;255;0;0mX\x1b[0m'), '<span style="font-weight:700">X</span>');
+  assert.equal(ansiToHtml('\x1b[4;58;5;196mU\x1b[0m'), '<span style="text-decoration:underline">U</span>');
+});
+
 test('ansiToHtml escapes HTML and strips non-SGR control sequences', () => {
   assert.equal(
     ansiToHtml('<script>alert("x")</script> & \'y\''),
