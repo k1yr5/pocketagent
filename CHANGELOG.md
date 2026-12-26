@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Unit tests for the exported network helpers (`isTailscaleIp`, `isPrivateLanIp`, `isLoopbackHost`, `isWildcardHost`, `normalizePublicUrl`, `buildAccessUrls`) and the fixed-window `RateLimiter` in `test/network.test.ts`. The suite is now 59 tests.
+
 ### Fixed
 
 - `ansiToHtml` consumes SGR 58 (underline color) parameters instead of re-reading them as SGR codes, so `\x1b[58;5;1m` no longer turns bold on and `\x1b[1;58;2;255;0;0m` no longer resets the style.
