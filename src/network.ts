@@ -57,14 +57,34 @@ export function isPrivateLanIp(ip: string): boolean {
   return false;
 }
 
+/** Lowercase host without IPv6 brackets or a trailing DNS root dot. */
+function normalizeHostLiteral(host: string): string {
+  let h = host.trim().toLowerCase();
+  if (h.startsWith('[') && h.endsWith(']')) h = h.slice(1, -1);
+  if (h.endsWith('.') && !h.includes(':')) h = h.slice(0, -1);
+  return h;
+}
+
+function isIpv4Loopback(ip: string): boolean {
+  const parts = ip.split('.');
+  if (parts.length !== 4 || parts[0] !== '127') return false;
+  return parts.every((part) => /^\d{1,3}$/.test(part) && Number(part) <= 255);
+}
+
 export function isLoopbackHost(host: string): boolean {
-  const h = host.trim().toLowerCase();
-  return h === '127.0.0.1' || h === 'localhost' || h === '::1' || h === '::ffff:127.0.0.1';
+  const h = normalizeHostLiteral(host);
+  if (h === 'localhost') return true;
+  // IPv4 loopback is the whole 127.0.0.0/8 block, not just 127.0.0.1.
+  if (isIpv4Loopback(h)) return true;
+  // ::1, its expanded form, and IPv4-mapped loopback (dotted or hex form).
+  if (h === '::1' || h === '0:0:0:0:0:0:0:1' || h === '::ffff:7f00:1') return true;
+  const mapped = /^::ffff:(.+)$/.exec(h);
+  return mapped !== null && isIpv4Loopback(mapped[1]!);
 }
 
 export function isWildcardHost(host: string): boolean {
-  const h = host.trim();
-  return h === '0.0.0.0' || h === '::' || h === '';
+  const h = normalizeHostLiteral(host);
+  return h === '' || h === '0.0.0.0' || h === '::' || /^0+(?::0+){7}$/.test(h);
 }
 
 function formatHostForUrl(host: string): string {

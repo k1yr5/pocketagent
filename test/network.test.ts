@@ -77,6 +77,26 @@ test('host classification helpers treat loopback and wildcard bind hosts consist
   assert.equal(isWildcardHost('127.0.0.1'), false);
 });
 
+test('loopback and wildcard detection covers the whole 127/8 block and bracketed IPv6', () => {
+  // The entire 127.0.0.0/8 block is loopback, so binding 127.0.0.2 must not be
+  // advertised to phones as a LAN address.
+  for (const host of ['127.0.0.2', '127.1.2.3', '127.255.255.254', '127.0.0.1.', '[::1]', '0:0:0:0:0:0:0:1', '::ffff:7f00:1', '::ffff:127.0.0.2', 'LOCALHOST.']) {
+    assert.equal(isLoopbackHost(host), true, host);
+  }
+  for (const host of ['127.0.0.256', '127.0.0', '127.0.0.1.5', '128.0.0.1', '::2', '::ffff:7f00:2']) {
+    assert.equal(isLoopbackHost(host), false, host);
+  }
+  assert.equal(isWildcardHost('[::]'), true);
+  assert.equal(isWildcardHost('0:0:0:0:0:0:0:0'), true);
+  assert.equal(isWildcardHost('[::1]'), false);
+
+  const access = buildAccessUrls({ bindHost: '127.0.0.2', port: 8787, token: 't' });
+  assert.deepEqual(access.urls, ['http://localhost:8787/?token=t']);
+  assert.equal(access.phoneReachable, false);
+  assert.equal(access.loopback, true);
+  assert.match(access.note ?? '', /Phones cannot reach/);
+});
+
 test('normalizePublicUrl adds a scheme and strips trailing slashes', () => {
   assert.equal(normalizePublicUrl('mybox.tailnet.ts.net'), 'http://mybox.tailnet.ts.net');
   assert.equal(normalizePublicUrl('  https://mybox.tailnet.ts.net///  '), 'https://mybox.tailnet.ts.net');
