@@ -19,8 +19,8 @@
   "scripts": {
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "build": "npm run clean && tsc -p tsconfig.json",
-    "test": "npm run build && node --test dist/test/ansi.test.js dist/test/agents.test.js dist/test/diff.test.js dist/test/icons.test.js dist/test/session.test.js dist/test/api.test.js dist/test/cli.test.js",
-    "test:only": "node --test dist/test/ansi.test.js dist/test/agents.test.js dist/test/diff.test.js dist/test/icons.test.js dist/test/session.test.js dist/test/api.test.js dist/test/cli.test.js",
+    "test": "npm run build && node --test dist/test/ansi.test.js dist/test/agents.test.js dist/test/diff.test.js dist/test/network.test.js dist/test/icons.test.js dist/test/session.test.js dist/test/api.test.js dist/test/cli.test.js",
+    "test:only": "node --test dist/test/ansi.test.js dist/test/agents.test.js dist/test/diff.test.js dist/test/network.test.js dist/test/icons.test.js dist/test/session.test.js dist/test/api.test.js dist/test/cli.test.js",
     "start": "node dist/src/cli.js serve --agent sim",
     "prepublishOnly": "npm run build"
   },

@@ -1,0 +1,112 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  buildAccessUrls,
+  isLoopbackHost,
+  isPrivateLanIp,
+  isTailscaleIp,
+  isWildcardHost,
+  normalizePublicUrl,
+} from '../src/network.js';
+import { RateLimiter } from '../src/rate-limit.js';
+
+test('isTailscaleIp accepts the 100.64.0.0/10 range and nothing next to it', () => {
+  assert.equal(isTailscaleIp('100.64.0.1'), true);
+  assert.equal(isTailscaleIp('100.100.100.100'), true);
+  assert.equal(isTailscaleIp('100.127.255.254'), true);
+  assert.equal(isTailscaleIp('100.63.255.255'), false);
+  assert.equal(isTailscaleIp('100.128.0.1'), false);
+  assert.equal(isTailscaleIp('192.168.1.20'), false);
+  assert.equal(isTailscaleIp('not-an-ip'), false);
+});
+
+test('isPrivateLanIp matches the RFC 1918 ranges only', () => {
+  assert.equal(isPrivateLanIp('10.0.0.1'), true);
+  assert.equal(isPrivateLanIp('172.16.0.1'), true);
+  assert.equal(isPrivateLanIp('172.31.255.254'), true);
+  assert.equal(isPrivateLanIp('192.168.1.20'), true);
+  assert.equal(isPrivateLanIp('172.15.0.1'), false);
+  assert.equal(isPrivateLanIp('172.32.0.1'), false);
+  assert.equal(isPrivateLanIp('8.8.8.8'), false);
+  assert.equal(isPrivateLanIp('100.64.0.1'), false);
+  assert.equal(isPrivateLanIp('10.0.0'), false);
+});
+
+test('host classification helpers treat loopback and wildcard bind hosts consistently', () => {
+  assert.equal(isLoopbackHost('127.0.0.1'), true);
+  assert.equal(isLoopbackHost(' LocalHost '), true);
+  assert.equal(isLoopbackHost('::1'), true);
+  assert.equal(isLoopbackHost('::ffff:127.0.0.1'), true);
+  assert.equal(isLoopbackHost('0.0.0.0'), false);
+  assert.equal(isWildcardHost('0.0.0.0'), true);
+  assert.equal(isWildcardHost('::'), true);
+  assert.equal(isWildcardHost(''), true);
+  assert.equal(isWildcardHost('127.0.0.1'), false);
+});
+
+test('normalizePublicUrl adds a scheme and strips trailing slashes', () => {
+  assert.equal(normalizePublicUrl('mybox.tailnet.ts.net'), 'http://mybox.tailnet.ts.net');
+  assert.equal(normalizePublicUrl('  https://mybox.tailnet.ts.net///  '), 'https://mybox.tailnet.ts.net');
+  assert.equal(normalizePublicUrl('http://192.168.1.20:8787/'), 'http://192.168.1.20:8787');
+});
+
+test('buildAccessUrls keeps loopback private and puts the token on every URL', () => {
+  const access = buildAccessUrls({ bindHost: '127.0.0.1', port: 8787, token: 'tok en/+' });
+  assert.equal(access.localUrl, 'http://127.0.0.1:8787');
+  assert.deepEqual(access.urls, ['http://localhost:8787/?token=tok%20en%2F%2B']);
+  assert.equal(access.primaryUrl, access.urls[0]);
+  assert.equal(access.phoneReachable, false);
+  assert.equal(access.loopback, true);
+  assert.match(access.note ?? '', /Phones cannot reach 127\.0\.0\.1/);
+});
+
+test('buildAccessUrls uses a public URL as the only primary pairing URL', () => {
+  const access = buildAccessUrls({
+    bindHost: '0.0.0.0',
+    port: 8787,
+    token: 'abc123',
+    publicUrl: 'https://mybox.tailnet.ts.net/',
+  });
+  assert.equal(access.localUrl, 'http://127.0.0.1:8787');
+  assert.equal(access.primaryUrl, 'https://mybox.tailnet.ts.net/?token=abc123');
+  assert.deepEqual(access.urls, ['https://mybox.tailnet.ts.net/?token=abc123']);
+  assert.equal(access.phoneReachable, true);
+  assert.equal(access.loopback, false);
+  assert.equal(access.note, undefined);
+});
+
+test('buildAccessUrls on a wildcard bind still lists localhost last', () => {
+  const access = buildAccessUrls({ bindHost: '0.0.0.0', port: 9000, token: 't' });
+  assert.ok(access.urls.length >= 1);
+  assert.equal(access.urls[access.urls.length - 1], 'http://localhost:9000/?token=t');
+  assert.equal(access.primaryUrl, access.urls[0]);
+  assert.equal(access.loopback, false);
+});
+
+test('RateLimiter allows max requests per window, then resets on the next window', () => {
+  const limiter = new RateLimiter(2, 10_000);
+  const first = limiter.consume('a', 1_000);
+  assert.deepEqual(first, { allowed: true, limit: 2, remaining: 1, resetAt: 11_000, retryAfterSec: 10 });
+  const second = limiter.consume('a', 1_500);
+  assert.equal(second.allowed, true);
+  assert.equal(second.remaining, 0);
+  const blocked = limiter.consume('a', 2_000);
+  assert.equal(blocked.allowed, false);
+  assert.equal(blocked.remaining, 0);
+  assert.equal(blocked.resetAt, 11_000);
+  assert.equal(blocked.retryAfterSec, 9);
+  const other = limiter.consume('b', 2_000);
+  assert.equal(other.allowed, true);
+  const nextWindow = limiter.consume('a', 11_000);
+  assert.equal(nextWindow.allowed, true);
+  assert.equal(nextWindow.remaining, 1);
+  assert.equal(nextWindow.resetAt, 21_000);
+});
+
+test('RateLimiter.reset drops every bucket', () => {
+  const limiter = new RateLimiter(1, 5_000);
+  assert.equal(limiter.consume('a', 0).allowed, true);
+  assert.equal(limiter.consume('a', 10).allowed, false);
+  limiter.reset();
+  assert.equal(limiter.consume('a', 20).allowed, true);
+});

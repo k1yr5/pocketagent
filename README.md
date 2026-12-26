@@ -7,7 +7,7 @@
     <a href="#quickstart"><img src="https://img.shields.io/badge/node-20%2B-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node 20+"></a>
     <img src="https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript strict">
     <img src="https://img.shields.io/badge/runtime%20deps-1%20(qrcode--terminal)-5eead4?style=flat-square" alt="One runtime dependency">
-    <img src="https://img.shields.io/badge/tests-50%20passing-4ade80?style=flat-square" alt="Tests">
+    <img src="https://img.shields.io/badge/tests-59%20passing-4ade80?style=flat-square" alt="Tests">
     <img src="https://img.shields.io/badge/PWA-installable-5a0fc8?style=flat-square" alt="Installable PWA">
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT license"></a>
   </p>
@@ -363,7 +363,7 @@ npm test             # builds, then runs node:test on dist/test/*.test.js
 node dist/src/cli.js serve --agent sim
 ```
 
-**Tests — 50 passing on Node 26 / Windows, run via `npm test`:**
+**Tests — 59 passing on Node 26 / Windows, run via `npm test`:**
 
 | File | Covers |
 |---|---|
@@ -372,6 +372,7 @@ node dist/src/cli.js serve --agent sim
 | `test/session.test.ts` | `SessionManager` with `sim`: create, prompt, incremental streaming, ANSI HTML, ring buffer, sequential queue, stop + resume, concurrent sessions, persistence across restarts, stripAnsi, invalid inputs, crash recovery, real child processes (interactive stdin bot, `{prompt}` one-shot bot, missing command, kill). |
 | `test/api.test.ts` | HTTP end-to-end on an ephemeral port: health, auth reject/accept (bearer + query), create → prompt → SSE → queue/stop → diff → delete, SSE replay via `since`/`Last-Event-ID`, rate limit 429, validation/405s, PWA shell/manifest/SW/icons/CSP, git vs mock diff. |
 | `test/diff.test.ts` | Mock diff shape, git diff clean/modified/staged/unborn, non-repo fallback, truncation. |
+| `test/network.test.ts` | Network helpers (`isTailscaleIp`, `isPrivateLanIp`, `isLoopbackHost`, `isWildcardHost`, `normalizePublicUrl`, `buildAccessUrls`) and the fixed-window `RateLimiter` (window rollover, per-key buckets, `reset`). |
 | `test/icons.test.ts` | PNG structure, dimensions, zlib IDAT, caching. |
 | `test/cli.test.ts` | `--help`, `--version`, usage errors, `doctor`, `pair`/`sessions` offline and against a live server, stale state, spawned `serve` process smoke. |
 
