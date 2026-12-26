@@ -44,7 +44,7 @@ It is one Node server on your PC, a QR code, and an installable PWA on your phon
 
 - `pocketagent serve --agent claude` wraps the CLI you already installed and authenticated. No API keys, no proxy, no cloud account. Also ships profiles for Codex, OpenCode, Gemini CLI, and any custom command (`--agent "cmd --args"`).
 - Scan the QR to open the PWA: live ANSI-colored terminal stream over SSE, prompt box with a sequential queue, session history, diff tab (real `git diff` in a repo, mock diff otherwise), and a big Stop button that tree-kills the process.
-- `--agent sim` is a built-in demo agent. It streams a scripted coding session with ANSI colors and writes a fake diff, so you can try the whole thing in 30 seconds without installing or paying for any agent CLI. `npm test` runs 48 tests including real child-process fixtures.
+- `--agent sim` is a built-in demo agent. It streams a scripted coding session with ANSI colors and writes a fake diff, so you can try the whole thing in 30 seconds without installing or paying for any agent CLI. `npm test` runs 59 tests including real child-process fixtures.
 - Architecture is deliberately boring: Node 20+, pure `http` + SSE + `crypto`, zero native modules, **one** runtime dependency (`qrcode-terminal`), and the whole PWA is a single embedded HTML/CSS/JS file with no CDN. Icons are generated as PNGs in TypeScript.
 
 Security defaults, because this thing controls agents that can edit files: a random 192-bit token per `serve` (constant-time compare), localhost-only binding unless you pass `--host`, per-IP rate limiting, strict CSP, no-referrer, ANSI output escaped before spans are built. For phone installs and offline shell, I recommend Tailscale Serve (`--public-url https://…`) — it stays on loopback and gives you HTTPS. `pocketagent pair` prints the QR again from `.pocketagent/server.json`; `doctor` checks your CLIs and network.
@@ -110,7 +110,7 @@ Under the hood, boring on purpose:
 • 1 runtime dependency
 • single embedded HTML PWA, zero CDN
 • PNG icons generated in pure TS (zlib + CRC32)
-• 50 `node:test` tests incl. real child processes
+• 59 `node:test` tests incl. real child processes
 
 **6/**
 
@@ -216,7 +216,7 @@ pocketagent doctor
 pocketagent serve --agent sim
 ```
 
-Tests: 50 `node:test` tests (`npm test`) including real child processes, SSE replay, auth, rate limiting, diff and the HTTP API on an ephemeral port. Not tested in CI: actual vendor CLIs, real mobile PWA install, real Tailscale TLS.
+Tests: 59 `node:test` tests (`npm test`) including real child processes, SSE replay, auth, rate limiting, diff and the HTTP API on an ephemeral port. Not tested in CI: actual vendor CLIs, real mobile PWA install, real Tailscale TLS.
 
 Feedback from self-hosters especially welcome on: auth/rate-limit design, what would make it fit your setup (reverse proxy headers? basic auth? container image?), and what to tackle next — push notifications, E2E relay, voice input are on the roadmap. Repo: `<repo-url>`.
 
