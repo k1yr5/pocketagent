@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- `ansiToHtml` consumes SGR 58 (underline color) parameters instead of re-reading them as SGR codes, so `\x1b[58;5;1m` no longer turns bold on and `\x1b[1;58;2;255;0;0m` no longer resets the style.
+
 ## [0.1.0] - 2026-12-25
 
 First public release. pocketagent turns a machine running Node.js into a remote control for coding-agent CLIs: a small HTTP server plus an installable PWA that pairs by QR code and streams the terminal live to a phone on the same LAN or tailnet.
