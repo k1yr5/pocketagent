@@ -21,18 +21,39 @@ export interface AccessUrls {
   note?: string;
 }
 
+/**
+ * Parses a dotted-quad IPv4 string into its four octets, or null when it is
+ * malformed. Every octet must be a plain decimal number from 0 to 255: Number()
+ * alone is too loose ("100.64.0." and "100.0x40.0.1" both look like valid
+ * Tailscale addresses through it).
+ */
+function parseIpv4Octets(ip: string): number[] | null {
+  const parts = ip.split('.');
+  if (parts.length !== 4) return null;
+  const octets: number[] = [];
+  for (const part of parts) {
+    if (!/^(?:0|[1-9]\d{0,2})$/.test(part)) return null;
+    const value = Number(part);
+    if (value > 255) return null;
+    octets.push(value);
+  }
+  return octets;
+}
+
 export function isTailscaleIp(ip: string): boolean {
-  const parts = ip.split('.').map((n) => Number(n));
-  return parts.length === 4 && parts[0] === 100 && (parts[1] ?? -1) >= 64 && (parts[1] ?? 999) <= 127;
+  const octets = parseIpv4Octets(ip);
+  if (!octets) return false;
+  const [a, b] = octets;
+  return a === 100 && b! >= 64 && b! <= 127;
 }
 
 export function isPrivateLanIp(ip: string): boolean {
-  const parts = ip.split('.').map((n) => Number(n));
-  if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n))) return false;
-  const [a, b] = parts;
+  const octets = parseIpv4Octets(ip);
+  if (!octets) return false;
+  const [a, b] = octets;
   if (a === 10) return true;
   if (a === 192 && b === 168) return true;
-  if (a === 172 && (b ?? 0) >= 16 && (b ?? 0) <= 31) return true;
+  if (a === 172 && b! >= 16 && b! <= 31) return true;
   return false;
 }
 
