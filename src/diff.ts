@@ -57,10 +57,28 @@ export function countDiffFiles(diff: string): number {
   return matches ? matches.length : 0;
 }
 
+/**
+ * Decode the first `maxBytes` bytes of a UTF-8 buffer without splitting a
+ * multi-byte character. A cut that lands inside a sequence drops that whole
+ * sequence, so the result never gains a trailing U+FFFD replacement character.
+ */
+function utf8Prefix(buf: Buffer, maxBytes: number): string {
+  let end = Math.max(0, Math.min(maxBytes, buf.length));
+  if (end === 0) return '';
+  let start = end - 1;
+  // Walk back over continuation bytes (10xxxxxx) to the sequence's lead byte.
+  while (start > 0 && end - start < 4 && (buf[start]! & 0xc0) === 0x80) start -= 1;
+  const lead = buf[start]!;
+  const expected = lead >= 0xf0 ? 4 : lead >= 0xe0 ? 3 : lead >= 0xc0 ? 2 : 1;
+  if (start + expected > end) end = start;
+  return buf.subarray(0, end).toString('utf8');
+}
+
 export function truncateDiff(diff: string, maxBytes = MAX_DIFF_BYTES): { diff: string; truncated: boolean } {
-  if (Buffer.byteLength(diff, 'utf8') <= maxBytes) return { diff, truncated: false };
-  let cut = Buffer.from(diff, 'utf8').subarray(0, maxBytes).toString('utf8');
-  // Drop a possibly broken UTF-8 replacement char / partial last line.
+  const bytes = Buffer.from(diff, 'utf8');
+  if (bytes.length <= maxBytes) return { diff, truncated: false };
+  let cut = utf8Prefix(bytes, maxBytes);
+  // Prefer ending on a full line when the kept prefix contains a newline.
   const lastNewline = cut.lastIndexOf('\n');
   if (lastNewline > 0) cut = cut.slice(0, lastNewline);
   return { diff: `${cut}\n... (diff truncated by pocketagent at ${Math.round(maxBytes / 1024)} KB)\n`, truncated: true };
