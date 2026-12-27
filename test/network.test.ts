@@ -83,7 +83,21 @@ test('loopback and wildcard detection covers the whole 127/8 block and bracketed
   for (const host of ['127.0.0.2', '127.1.2.3', '127.255.255.254', '127.0.0.1.', '[::1]', '0:0:0:0:0:0:0:1', '::ffff:7f00:1', '::ffff:127.0.0.2', 'LOCALHOST.']) {
     assert.equal(isLoopbackHost(host), true, host);
   }
-  for (const host of ['127.0.0.256', '127.0.0', '127.0.0.1.5', '128.0.0.1', '::2', '::ffff:7f00:2']) {
+  for (const host of ['127.0.0.256', '127.0.0', '127.0.0.1.5', '128.0.0.1', '::2', '::ffff:8000:1']) {
+    assert.equal(isLoopbackHost(host), false, host);
+  }
+  // IPv4-mapped loopback written with a fully expanded prefix or leading zeros.
+  for (const host of [
+    '0:0:0:0:0:ffff:7f00:1',
+    '0000:0000:0000:0000:0000:ffff:7f00:0001',
+    '0:0:0:0:0:ffff:127.0.0.1',
+    '[0:0:0:0:0:ffff:7f00:1]',
+    // 7f00:2 is 127.0.0.2, so the hex form must agree with ::ffff:127.0.0.2.
+    '::ffff:7f00:2',
+  ]) {
+    assert.equal(isLoopbackHost(host), true, host);
+  }
+  for (const host of ['0:0:0:0:0:ffff:80ff:1', '0:0:0:0:0:ffff:7f00', '0:0:0:0:0:fffe:7f00:1']) {
     assert.equal(isLoopbackHost(host), false, host);
   }
   assert.equal(isWildcardHost('[::]'), true);
