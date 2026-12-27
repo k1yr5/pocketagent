@@ -150,3 +150,20 @@ test('unborn repositories still produce a diff for staged files', (t) => {
     rmDir(dir);
   }
 });
+
+test('truncateDiff prefers a line boundary and handles exact emoji caps and tiny caps', () => {
+  // A cap that lands just after a newline drops that trailing newline before the marker.
+  const lines = truncateDiff('abc\ndefgh', 4);
+  assert.equal(lines.truncated, true);
+  assert.equal(lines.diff, 'abc\n... (diff truncated by pocketagent at 0 KB)\n');
+  // Two complete 4-byte emoji fit in 8 bytes; the cut keeps both whole.
+  const two = truncateDiff('😀😀😀', 8);
+  assert.equal(two.truncated, true);
+  assert.equal(two.diff.split('\n... (diff truncated')[0], '😀😀');
+  // A cap inside the very first multi-byte character keeps no partial bytes.
+  assert.equal(truncateDiff('€€', 1).diff, '\n... (diff truncated by pocketagent at 0 KB)\n');
+  // A zero-byte cap still returns the truncation marker, not the input.
+  const zero = truncateDiff('abc', 0);
+  assert.equal(zero.truncated, true);
+  assert.equal(zero.diff, '\n... (diff truncated by pocketagent at 0 KB)\n');
+});
