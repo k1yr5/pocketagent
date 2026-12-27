@@ -54,7 +54,17 @@ export function serverStatePath(stateDir: string): string {
 export function readServerState(stateDir: string): ServerState | null {
   try {
     const raw = JSON.parse(fs.readFileSync(serverStatePath(stateDir), 'utf8')) as Partial<ServerState>;
-    if (!raw || typeof raw.token !== 'string' || typeof raw.port !== 'number') return null;
+    if (
+      !raw ||
+      typeof raw.token !== 'string' ||
+      raw.token.trim() === '' ||
+      typeof raw.port !== 'number' ||
+      !Number.isInteger(raw.port) ||
+      raw.port < 1 ||
+      raw.port > 65535
+    ) {
+      return null;
+    }
     return raw as ServerState;
   } catch {
     return null;
