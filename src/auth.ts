@@ -24,7 +24,8 @@ export function extractToken(
   const header = headers.authorization;
   if (typeof header === 'string') {
     const match = /^Bearer\s+(.+)$/i.exec(header.trim());
-    if (match && match[1]) return match[1].trim();
+    const bearer = match?.[1]?.trim();
+    if (bearer) return bearer;
   }
   const queryToken = url.searchParams.get('token');
   if (queryToken) return queryToken;
