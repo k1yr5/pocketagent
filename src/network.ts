@@ -66,9 +66,11 @@ function normalizeHostLiteral(host: string): string {
 }
 
 function isIpv4Loopback(ip: string): boolean {
-  const parts = ip.split('.');
-  if (parts.length !== 4 || parts[0] !== '127') return false;
-  return parts.every((part) => /^\d{1,3}$/.test(part) && Number(part) <= 255);
+  // Reuse the strict dotted-quad parser so leading-zero octets such as
+  // "127.0.0.08" or "127.00.0.1" are rejected consistently with
+  // isTailscaleIp / isPrivateLanIp instead of being taken as loopback.
+  const octets = parseIpv4Octets(ip);
+  return octets !== null && octets[0] === 127;
 }
 
 function isIpv6Loopback(host: string): boolean {
