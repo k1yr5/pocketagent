@@ -159,6 +159,26 @@ test('loopback and wildcard detection covers the whole 127/8 block and bracketed
   assert.deepEqual(named.urls, ['http://localhost:8787/?token=t']);
 });
 
+test('loopback detection accepts IPv4-mapped loopback compressed at any zero run', () => {
+  // ::0:ffff:7f00:1, 0::ffff:127.0.0.1 and the fully written 0:0:0:0:0:ffff:7f00:1 are the same
+  // IPv4-mapped address 127.0.0.1, and the high hextet of 127.0.0.0/8 is 7f00-7fff.
+  for (const host of [
+    '::0:ffff:7f00:1',
+    '0::ffff:127.0.0.1',
+    '0:0::ffff:127.0.0.2',
+    '0:0:0::ffff:7fff:fffe',
+    '[0::ffff:7f00:1]',
+  ]) {
+    assert.equal(isLoopbackHost(host), true, host);
+  }
+  for (const host of ['::0:ffff:8000:1', '0::ffff:8.8.8.8', '0::fffe:7f00:1', '0::ffff:0:7f00:1']) {
+    assert.equal(isLoopbackHost(host), false, host);
+  }
+  const access = buildAccessUrls({ bindHost: '0::ffff:127.0.0.1', port: 8787, token: 't' });
+  assert.equal(access.loopback, true);
+  assert.equal(access.phoneReachable, false);
+});
+
 test('normalizePublicUrl adds a scheme and strips trailing slashes', () => {
   assert.equal(normalizePublicUrl('mybox.tailnet.ts.net'), 'http://mybox.tailnet.ts.net');
   assert.equal(normalizePublicUrl('  https://mybox.tailnet.ts.net///  '), 'https://mybox.tailnet.ts.net');

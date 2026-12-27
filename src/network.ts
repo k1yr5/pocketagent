@@ -73,14 +73,15 @@ function isIpv4Loopback(ip: string): boolean {
   return octets !== null && octets[0] === 127;
 }
 
-function isIpv6Loopback(host: string): boolean {
-  if (!host.includes(':')) return false;
+/** Canonical IPv6 literal as WHATWG URL serialises it (e.g. "::ffff:7f00:1"), or null when it is not one. */
+function canonicalIpv6(host: string): string | null {
+  if (!host.includes(':')) return null;
   try {
-    // WHATWG URL parsing expands and canonicalises IPv6 literals, so ::1 is
-    // recognised in compressed and uncompressed forms with any zero padding.
-    return new URL(`http://[${host}]/`).hostname === '[::1]';
+    // WHATWG URL parsing expands and canonicalises IPv6 literals, so ::1 and IPv4-mapped
+    // addresses are recognised in every valid spelling, whichever zero run is compressed.
+    return new URL(`http://[${host}]/`).hostname.slice(1, -1);
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -90,16 +91,15 @@ export function isLoopbackHost(host: string): boolean {
   // IPv4 loopback is the whole 127.0.0.0/8 block, not just 127.0.0.1.
   if (isIpv4Loopback(h)) return true;
   // ::1 in any valid IPv6 spelling, plus IPv4-mapped loopback (dotted or hex form).
-  if (isIpv6Loopback(h)) return true;
-  const mapped = /^(?:::ffff:|(?:0{1,4}:){5}ffff:)(.+)$/.exec(h);
+  // Canonicalising first turns every mapped spelling into "::ffff:XXXX:YYYY", so the
+  // high 16 bits of the IPv4 address are always the first hextet after the prefix
+  // (e.g. "::0:ffff:7f00:1" and "0::ffff:127.0.0.1" both mean 127.0.0.1).
+  const v6 = canonicalIpv6(h);
+  if (v6 === null) return false;
+  if (v6 === '::1') return true;
+  const mapped = /^::ffff:([0-9a-f]{1,4}):[0-9a-f]{1,4}$/.exec(v6);
   if (mapped === null) return false;
-  const rest = mapped[1]!;
-  if (isIpv4Loopback(rest)) return true;
-  // Hex form: the first hextet holds the high 16 bits of the IPv4 address,
-  // so loopback is 7f00-7fff regardless of how the prefix was compressed.
-  const hex = /^([0-9a-f]{1,4}):[0-9a-f]{1,4}$/.exec(rest);
-  if (hex === null) return false;
-  const high = Number.parseInt(hex[1]!, 16);
+  const high = Number.parseInt(mapped[1]!, 16);
   return high >= 0x7f00 && high <= 0x7fff;
 }
 
