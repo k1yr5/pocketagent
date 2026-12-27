@@ -163,3 +163,24 @@ test('RateLimiter.reset drops every bucket', () => {
   limiter.reset();
   assert.equal(limiter.consume('a', 20).allowed, true);
 });
+
+test('RateLimiter falls back to minimums for non-finite max or window', () => {
+  const nan = new RateLimiter(Number.NaN, Number.NaN);
+  assert.deepEqual(nan.consume('a', 1_000), { allowed: true, limit: 1, remaining: 0, resetAt: 2_000, retryAfterSec: 1 });
+  const blocked = nan.consume('a', 1_500);
+  assert.equal(blocked.allowed, false);
+  assert.equal(blocked.retryAfterSec, 1);
+  assert.equal(nan.consume('a', 2_000).allowed, true);
+
+  // Only the non-finite option falls back; a finite window is kept as given.
+  const infMax = new RateLimiter(Number.POSITIVE_INFINITY, 60_000);
+  assert.deepEqual(infMax.consume('a', 0), { allowed: true, limit: 1, remaining: 0, resetAt: 60_000, retryAfterSec: 60 });
+
+  const infWindow = new RateLimiter(5, Number.NEGATIVE_INFINITY);
+  const r = infWindow.consume('a', 1_000);
+  assert.equal(r.allowed, true);
+  assert.equal(r.limit, 5);
+  assert.equal(r.remaining, 4);
+  assert.equal(r.resetAt, 2_000);
+  assert.equal(r.retryAfterSec, 1);
+});

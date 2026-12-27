@@ -15,8 +15,11 @@ export class RateLimiter {
   private readonly buckets = new Map<string, { count: number; resetAt: number }>();
 
   constructor(max: number, windowMs: number) {
-    this.max = Math.max(1, Math.floor(max));
-    this.windowMs = Math.max(1000, Math.floor(windowMs));
+    // Non-finite options (NaN, Infinity) used to poison every result: allowed
+    // was always false and remaining / retryAfterSec came back as NaN. Fall
+    // back to the smallest valid limiter instead.
+    this.max = Number.isFinite(max) ? Math.max(1, Math.floor(max)) : 1;
+    this.windowMs = Number.isFinite(windowMs) ? Math.max(1000, Math.floor(windowMs)) : 1000;
   }
 
   consume(key: string, now = Date.now()): RateLimitResult {
