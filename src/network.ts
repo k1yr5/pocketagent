@@ -77,9 +77,17 @@ export function isLoopbackHost(host: string): boolean {
   // IPv4 loopback is the whole 127.0.0.0/8 block, not just 127.0.0.1.
   if (isIpv4Loopback(h)) return true;
   // ::1, its expanded form, and IPv4-mapped loopback (dotted or hex form).
-  if (h === '::1' || h === '0:0:0:0:0:0:0:1' || h === '::ffff:7f00:1') return true;
-  const mapped = /^::ffff:(.+)$/.exec(h);
-  return mapped !== null && isIpv4Loopback(mapped[1]!);
+  if (h === '::1' || h === '0:0:0:0:0:0:0:1') return true;
+  const mapped = /^(?:::ffff:|(?:0{1,4}:){5}ffff:)(.+)$/.exec(h);
+  if (mapped === null) return false;
+  const rest = mapped[1]!;
+  if (isIpv4Loopback(rest)) return true;
+  // Hex form: the first hextet holds the high 16 bits of the IPv4 address,
+  // so loopback is 7f00-7fff regardless of how the prefix was compressed.
+  const hex = /^([0-9a-f]{1,4}):[0-9a-f]{1,4}$/.exec(rest);
+  if (hex === null) return false;
+  const high = Number.parseInt(hex[1]!, 16);
+  return high >= 0x7f00 && high <= 0x7fff;
 }
 
 export function isWildcardHost(host: string): boolean {
