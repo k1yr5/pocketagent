@@ -86,7 +86,7 @@ pocketagent takes the boring, dependable path: **your PC is the server, your pho
 > pocketagent is installed from source today. Not on npm yet — `npm link` puts the `pocketagent` binary on your PATH globally.
 
 ```sh
-git clone <this repo> && cd pocketagent
+git clone https://github.com/k1yr5/pocketagent.git && cd pocketagent
 npm install
 npm run build
 npm link                 # optional; otherwise use `node dist/src/cli.js` everywhere below
