@@ -109,6 +109,24 @@ test('readServerState returns null for missing, corrupt or incomplete state file
   fs.writeFileSync(file, JSON.stringify({ token: 'abc', port: '8765' }), 'utf8');
   assert.equal(readServerState(stateDir), null);
 
+  // Empty/blank tokens and ports that cannot form a reachable URL are rejected too.
+  fs.writeFileSync(file, JSON.stringify({ token: '', port: 8765 }), 'utf8');
+  assert.equal(readServerState(stateDir), null);
+
+  fs.writeFileSync(file, JSON.stringify({ token: '   ', port: 8765 }), 'utf8');
+  assert.equal(readServerState(stateDir), null);
+
+  for (const port of [0, -1, 70000, 8765.5]) {
+    fs.writeFileSync(file, JSON.stringify({ token: 'abc', port }), 'utf8');
+    assert.equal(readServerState(stateDir), null, `port ${port} must be rejected`);
+  }
+
+  // Boundary ports are valid TCP ports and should still load.
+  for (const port of [1, 65535]) {
+    fs.writeFileSync(file, JSON.stringify({ token: 'abc', port }), 'utf8');
+    assert.equal(readServerState(stateDir)?.port, port);
+  }
+
   fs.writeFileSync(file, 'null', 'utf8');
   assert.equal(readServerState(stateDir), null);
 });
