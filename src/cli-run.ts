@@ -520,7 +520,18 @@ export interface DoctorReport {
 /** Finds an executable on PATH without spawning a shell. */
 export function findExecutable(name: string): string | null {
   const pathEnv = process.env.PATH ?? process.env.Path ?? '';
-  const dirs = pathEnv.split(path.delimiter).filter(Boolean);
+  // Windows PATH entries are sometimes wrapped in double quotes (for example
+  // C:\Program Files\...). path.join would keep the quote as part of the
+  // directory name, so strip one matching pair around each entry.
+  const dirs = pathEnv
+    .split(path.delimiter)
+    .map((entry) => {
+      const trimmed = entry.trim();
+      return trimmed.length >= 2 && trimmed.startsWith('"') && trimmed.endsWith('"')
+        ? trimmed.slice(1, -1)
+        : trimmed;
+    })
+    .filter(Boolean);
   const exts =
     process.platform === 'win32' ? (process.env.PATHEXT ?? '.COM;.EXE;.BAT;.CMD').split(';').filter(Boolean) : [''];
   const candidates: string[] = [];
