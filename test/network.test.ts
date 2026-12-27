@@ -103,6 +103,13 @@ test('loopback and wildcard detection covers the whole 127/8 block and bracketed
   assert.equal(isWildcardHost('[::]'), true);
   assert.equal(isWildcardHost('0:0:0:0:0:0:0:0'), true);
   assert.equal(isWildcardHost('[::1]'), false);
+  // Compressed unspecified IPv6 addresses (::0, 0::, 0:0::) are wildcard too.
+  for (const host of ['::0', '0::', '0:0::', '[::0]', '0000::']) {
+    assert.equal(isWildcardHost(host), true, host);
+  }
+  for (const host of ['::0:1', '0::2', '::ffff:0.0.0.0']) {
+    assert.equal(isWildcardHost(host), false, host);
+  }
 
   // IPv6 permits 1-4 hex digits per hextet, so uncompressed loopback spellings
   // with leading zeros or a compressed prefix are still loopback.
