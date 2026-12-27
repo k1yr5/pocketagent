@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { findExecutable } from '../src/cli-run.js';
 import { startServer } from '../src/server.js';
 import { makeTempDir, rmDir, waitFor } from './helpers.js';
 
@@ -403,6 +404,38 @@ test('serve exits 1 without hanging when server.json cannot be written after lis
   } finally {
     if (child.exitCode === null) child.kill();
     await new Promise((resolve) => setTimeout(resolve, 150));
+    rmDir(dir);
+  }
+});
+
+test('findExecutable finds tools inside double-quoted PATH entries', (t) => {
+  const dir = makeTempDir();
+  const oldPath = process.env.PATH;
+  const oldPathAlias = process.env.Path;
+  try {
+    const toolName = process.platform === 'win32' ? 'quoted-tool.exe' : 'quoted-tool';
+    const toolPath = path.join(dir, toolName);
+    fs.writeFileSync(toolPath, '');
+    if (process.platform !== 'win32') fs.chmodSync(toolPath, 0o755);
+
+    process.env.PATH = `"${dir}"`;
+    if (process.platform === 'win32') process.env.Path = `"${dir}"`;
+    const found = findExecutable('quoted-tool');
+    assert.ok(found, 'tool should be found when its PATH directory is quoted');
+    assert.equal(fs.realpathSync.native(found), fs.realpathSync.native(toolPath));
+
+    process.env.PATH = dir;
+    if (process.platform === 'win32') process.env.Path = dir;
+    const unquoted = findExecutable('quoted-tool');
+    assert.ok(unquoted, 'tool should still be found for a plain PATH entry');
+    assert.equal(fs.realpathSync.native(unquoted), fs.realpathSync.native(toolPath));
+  } finally {
+    if (oldPath === undefined) delete process.env.PATH;
+    else process.env.PATH = oldPath;
+    if (process.platform === 'win32') {
+      if (oldPathAlias === undefined) delete process.env.Path;
+      else process.env.Path = oldPathAlias;
+    }
     rmDir(dir);
   }
 });
