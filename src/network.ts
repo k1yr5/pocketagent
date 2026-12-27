@@ -71,13 +71,24 @@ function isIpv4Loopback(ip: string): boolean {
   return parts.every((part) => /^\d{1,3}$/.test(part) && Number(part) <= 255);
 }
 
+function isIpv6Loopback(host: string): boolean {
+  if (!host.includes(':')) return false;
+  try {
+    // WHATWG URL parsing expands and canonicalises IPv6 literals, so ::1 is
+    // recognised in compressed and uncompressed forms with any zero padding.
+    return new URL(`http://[${host}]/`).hostname === '[::1]';
+  } catch {
+    return false;
+  }
+}
+
 export function isLoopbackHost(host: string): boolean {
   const h = normalizeHostLiteral(host);
   if (h === 'localhost') return true;
   // IPv4 loopback is the whole 127.0.0.0/8 block, not just 127.0.0.1.
   if (isIpv4Loopback(h)) return true;
-  // ::1, its expanded form, and IPv4-mapped loopback (dotted or hex form).
-  if (h === '::1' || h === '0:0:0:0:0:0:0:1') return true;
+  // ::1 in any valid IPv6 spelling, plus IPv4-mapped loopback (dotted or hex form).
+  if (isIpv6Loopback(h)) return true;
   const mapped = /^(?:::ffff:|(?:0{1,4}:){5}ffff:)(.+)$/.exec(h);
   if (mapped === null) return false;
   const rest = mapped[1]!;
