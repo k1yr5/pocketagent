@@ -84,3 +84,18 @@ test('xterm256ToHex maps cube and grayscale ranges', () => {
   assert.equal(xterm256ToHex(-1), undefined);
   assert.equal(xterm256ToHex(Number.NaN), undefined);
 });
+
+test('stripAnsi and ansiToHtml drop 8-bit OSC, DCS, SOS, PM and APC strings', () => {
+  // The single-byte C1 introducers (0x9d OSC, 0x90 DCS, 0x9f APC, ...) end at
+  // 8-bit ST (0x9c) or ESC \ and must not leak their payload as visible text.
+  assert.equal(stripAnsi('\x9d0;window title\x9cvisible'), 'visible');
+  assert.equal(stripAnsi('\x90q#0;2;0;0;0\x9cok'), 'ok');
+  assert.equal(stripAnsi('\x9fapp payload\x1b\\after'), 'after');
+  assert.equal(stripAnsi('\x9e'),
+    '');
+  assert.equal(stripAnsi('\x9d0;title\x07bell'), 'bell');
+  assert.equal(ansiToHtml('a\x9d0;title\x9cb'), 'ab');
+  assert.equal(ansiToHtml('\x1b[31mred\x90q#0;2;0;0;0\x9cstill\x1b[0m'),
+    '<span style="color:#f87171">red</span><span style="color:#f87171">still</span>');
+  assert.equal(ansiToHtml('\x9f<b>hidden</b>\x9cshown'), 'shown');
+});

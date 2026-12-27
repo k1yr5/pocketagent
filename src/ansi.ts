@@ -49,6 +49,11 @@ function skipStringSequence(input: string, i: number): number {
   return n;
 }
 
+/** 8-bit C1 string introducers: DCS, SOS, OSC, PM and APC (the single-byte forms of ESC P/X/]/^/_). */
+function isC1StringIntroducer(c: number): boolean {
+  return c === 0x90 || c === 0x98 || c === 0x9d || c === 0x9e || c === 0x9f;
+}
+
 /** Returns the index just past the escape sequence starting at `i` (input[i] === ESC). */
 function skipEscape(input: string, i: number): number {
   const n = input.length;
@@ -73,10 +78,9 @@ function skipEscape(input: string, i: number): number {
   return Math.min(n, i + 2);
 }
 
-/** Removes ANSI escape sequences (CSI, OSC, charset, single-character escapes). */
+/** Removes ANSI escape sequences (CSI, OSC/DCS strings in ESC or 8-bit form, charset, single-character escapes). */
 export function stripAnsi(input: string): string {
   if (!input) return '';
-  if (input.indexOf('\x1b') === -1 && input.indexOf('\x9b') === -1) return input;
   let out = '';
   let i = 0;
   const n = input.length;
@@ -84,6 +88,10 @@ export function stripAnsi(input: string): string {
     const c = input.charCodeAt(i);
     if (c === ESC) {
       i = skipEscape(input, i);
+      continue;
+    }
+    if (isC1StringIntroducer(c)) {
+      i = skipStringSequence(input, i + 1);
       continue;
     }
     if (c === CSI_8BIT) {
@@ -355,6 +363,11 @@ export function ansiToHtml(input: string): string {
       }
       flush();
       i = skipEscape(input, i);
+      continue;
+    }
+    if (isC1StringIntroducer(c)) {
+      flush();
+      i = skipStringSequence(input, i + 1);
       continue;
     }
     if (c === CSI_8BIT) {
