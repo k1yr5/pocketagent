@@ -369,6 +369,7 @@ node dist/src/cli.js serve --agent sim
 |---|---|
 | `test/ansi.test.ts` | ANSI stripping (CSI, OSC hyperlinks, charset, 8-bit CSI), ANSI→HTML spans (basic, bright, 256-color, truecolor, colon sub-params, bold/dim/italic/underline/strike/inverse/reset), HTML escaping. |
 | `test/agents.test.ts` | Command-line tokenizer (quotes, escapes, Windows paths), Windows quoting, agent profile resolution. |
+| `test/auth.test.ts` | Token hashing and constant-time comparison, bearer/query extraction (including blank headers), masking, and random base64url generation. |
 | `test/session.test.ts` | `SessionManager` with `sim`: create, prompt, incremental streaming, ANSI HTML, ring buffer, sequential queue, stop + resume, concurrent sessions, persistence across restarts, stripAnsi, invalid inputs, crash recovery, real child processes (interactive stdin bot, `{prompt}` one-shot bot, missing command, kill). |
 | `test/api.test.ts` | HTTP end-to-end on an ephemeral port: health, auth reject/accept (bearer + query), create → prompt → SSE → queue/stop → diff → delete, SSE replay via `since`/`Last-Event-ID`, rate limit 429, validation/405s, PWA shell/manifest/SW/icons/CSP, git vs mock diff. |
 | `test/diff.test.ts` | Mock diff shape, git diff clean/modified/staged/unborn, non-repo fallback, truncation. |

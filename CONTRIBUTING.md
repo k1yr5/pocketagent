@@ -49,8 +49,9 @@ test/                  node:test suites + helpers (compiled to dist/test)
 `npm test` compiles everything and runs each suite explicitly, so it works on Windows without shell globbing:
 
 ```
-node --test dist/test/ansi.test.js dist/test/agents.test.js dist/test/diff.test.js \
-  dist/test/icons.test.js dist/test/session.test.js dist/test/api.test.js dist/test/cli.test.js
+node --test dist/test/ansi.test.js dist/test/agents.test.js dist/test/auth.test.js \
+  dist/test/diff.test.js dist/test/network.test.js dist/test/icons.test.js \
+  dist/test/session.test.js dist/test/api.test.js dist/test/cli.test.js
 ```
 
 Tips:
