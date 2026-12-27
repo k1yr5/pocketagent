@@ -50,8 +50,10 @@ test/                  node:test suites + helpers (compiled to dist/test)
 
 ```
 node --test dist/test/ansi.test.js dist/test/agents.test.js dist/test/auth.test.js \
-  dist/test/diff.test.js dist/test/network.test.js dist/test/icons.test.js \
-  dist/test/session.test.js dist/test/api.test.js dist/test/cli.test.js
+  dist/test/diff.test.js dist/test/fsutil.test.js dist/test/network.test.js \
+  dist/test/icons.test.js dist/test/session.test.js dist/test/api.test.js \
+  dist/test/cli.test.js dist/test/rate-limit.test.js dist/test/state.test.js \
+  dist/test/qr.test.js
 ```
 
 Tips:
