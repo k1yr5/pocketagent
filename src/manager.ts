@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { StringDecoder } from 'node:string_decoder';
-import { buildWindowsCommandLine, resolveAgentProfile, type AgentProfile } from './agents.js';
+import { buildWindowsCommandLine, resolveAgentProfile, truncateCodeUnits, type AgentProfile } from './agents.js';
 import { ansiToHtml, stripAnsi } from './ansi.js';
 import { countDiffFiles, getGitDiff, isGitRepo, mockDiffResult } from './diff.js';
 import { PocketAgentError, SessionNotFoundError } from './errors.js';
@@ -164,11 +164,12 @@ function clockLabel(ts: number): string {
 
 function sanitizeSessionName(name: unknown): string {
   if (typeof name !== 'string') return '';
-  return name
+  const cleaned = name
     .replace(/[\u0000-\u001f\u007f]+/g, ' ')
     .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 80);
+    .trim();
+  // The 80-unit cap must not split an emoji or other astral character in half.
+  return truncateCodeUnits(cleaned, 80);
 }
 
 function isOutputLine(value: unknown): value is OutputLine {
