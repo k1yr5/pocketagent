@@ -52,7 +52,7 @@ tailscale serve reset      # remove the proxy
 ### Do not use Tailscale Funnel unless you mean it
 
 `tailscale funnel` exposes the proxy to the public internet. pocketagent still
-requires the 180-bit token and rate-limits per IP, but a public URL plus full
+requires the 192-bit token and rate-limits per IP, but a public URL plus full
 agent control is a serious risk. Keep Funnel off unless you understand the
 trade-off and have rotated the token (`POCKETAGENT_TOKEN` or restart `serve`).
 
