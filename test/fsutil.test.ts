@@ -51,6 +51,27 @@ test('writeFileAtomicSync removes its temp file when the target cannot be writte
   assert.deepEqual(fs.readdirSync(dir), ['occupied'], 'no .tmp file may be left behind');
 });
 
+test('writeFileAtomicSync keeps the requested mode when the atomic rename fails', (t) => {
+  const dir = tempDir(t);
+  const file = path.join(dir, 'server.json');
+  const originalRename = fs.renameSync;
+  (fs as unknown as { renameSync: typeof fs.renameSync }).renameSync = (() => {
+    const error = new Error('EPERM: simulated sharing violation') as NodeJS.ErrnoException;
+    error.code = 'EPERM';
+    throw error;
+  }) as typeof fs.renameSync;
+  try {
+    writeFileAtomicSync(file, '{"token":"secret"}\n', 0o600);
+  } finally {
+    (fs as unknown as { renameSync: typeof fs.renameSync }).renameSync = originalRename;
+  }
+  assert.equal(fs.readFileSync(file, 'utf8'), '{"token":"secret"}\n');
+  assert.deepEqual(fs.readdirSync(dir), ['server.json'], 'no .tmp file may be left behind');
+  if (process.platform !== 'win32') {
+    assert.equal(fs.statSync(file).mode & 0o777, 0o600, 'fallback write must not widen permissions');
+  }
+});
+
 test('readJsonFileSync parses valid JSON and returns null for missing or corrupt files', (t) => {
   const dir = tempDir(t);
   const good = path.join(dir, 'good.json');
