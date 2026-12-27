@@ -387,8 +387,8 @@ node dist/src/cli.js serve --agent sim
 
 Built in the same star-forge batch as two sibling projects — different tools, same "small, self-hosted, no nonsense" energy:
 
-- **[fleetdeck](https://github.com/k1yr5/fleetdeck)** — go take a look.
-- **[sayclick](https://github.com/k1yr5/sayclick)** — go take a look.
+- **[fleetdeck](https://github.com/k1yr5/fleetdeck)** - runs a fleet of coding-agent CLIs in parallel git worktrees and merges the winner.
+- **[sayclick](https://github.com/k1yr5/sayclick)** - voice and screen computer-use agent that works with any model, cloud or local, and traces every action.
 
 More pocketagent material in this repo:
 
