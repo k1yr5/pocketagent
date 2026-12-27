@@ -15,7 +15,11 @@ export function writeFileAtomicSync(file: string, data: string | Buffer, mode?: 
       // ignore cleanup failure
     }
     try {
-      fs.writeFileSync(file, data);
+      // Keep the requested mode on the fallback path too: state.json holds the
+      // access token and is written with 0o600, which must not silently fall
+      // back to the umask-derived default when the atomic rename fails.
+      if (mode !== undefined) fs.writeFileSync(file, data, { mode });
+      else fs.writeFileSync(file, data);
     } catch {
       throw err;
     }
