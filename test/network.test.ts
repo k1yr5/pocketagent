@@ -104,6 +104,26 @@ test('loopback and wildcard detection covers the whole 127/8 block and bracketed
   assert.equal(isWildcardHost('0:0:0:0:0:0:0:0'), true);
   assert.equal(isWildcardHost('[::1]'), false);
 
+  // IPv6 permits 1-4 hex digits per hextet, so uncompressed loopback spellings
+  // with leading zeros or a compressed prefix are still loopback.
+  for (const host of [
+    '0:0:0:0:0:0:0:0001',
+    '0000:0000:0000:0000:0000:0000:0000:0001',
+    '0::1',
+    '::0001',
+    '[0000:0000:0000:0000:0000:0000:0000:0001]',
+  ]) {
+    assert.equal(isLoopbackHost(host), true, host);
+  }
+  const padded = buildAccessUrls({ bindHost: '0000:0000:0000:0000:0000:0000:0000:0001', port: 8787, token: 't' });
+  assert.equal(padded.localUrl, 'http://[0000:0000:0000:0000:0000:0000:0000:0001]:8787');
+  assert.equal(padded.loopback, true);
+  assert.equal(padded.phoneReachable, false);
+  assert.match(padded.note ?? '', /Phones cannot reach \[0000:0000:0000:0000:0000:0000:0000:0001\]\./);
+  for (const host of ['::1%eth0', '::0002', '0:0:0:0:0:0:0:0000']) {
+    assert.equal(isLoopbackHost(host), false, host);
+  }
+
   // The server only listens on the bound loopback address, so pairing URLs
   // must use 127.0.0.2 here; localhost / 127.0.0.1 would not connect.
   const access = buildAccessUrls({ bindHost: '127.0.0.2', port: 8787, token: 't' });
