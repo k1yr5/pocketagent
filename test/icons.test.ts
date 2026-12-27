@@ -63,6 +63,20 @@ test('createIconPng produces valid RGBA PNGs with the requested dimensions', () 
   }
 });
 
+test('createIconPng clamps non-finite and undersized dimensions to the 16px floor', () => {
+  const floor = createIconPng(16);
+  for (const size of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, 0, -5, 15.9]) {
+    const png = createIconPng(size);
+    const info = parsePng(png);
+    assert.equal(info.width, 16, `size ${size} should clamp to 16`);
+    assert.equal(info.height, 16, `size ${size} should clamp to 16`);
+    assert.deepEqual(info.chunks, ['IHDR', 'IDAT', 'IEND']);
+    assert.ok(png.equals(floor));
+  }
+  const fractional = parsePng(createIconPng(16.9));
+  assert.equal(fractional.width, 16);
+});
+
 test('getIconPng caches buffers and sizes differ', () => {
   const a = getIconPng(192);
   const b = getIconPng(192);

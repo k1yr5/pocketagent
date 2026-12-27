@@ -94,7 +94,9 @@ function strokeCoverage(dist: number, half: number, pixel: number): number {
  * renders consistently.
  */
 export function createIconPng(size: number): Buffer {
-  const s = Math.max(16, Math.floor(size));
+  // Match the other helpers: non-finite sizes used to reach Buffer.alloc as
+  // NaN/Infinity and throw ERR_OUT_OF_RANGE. Fall back to the 16px floor.
+  const s = Number.isFinite(size) ? Math.max(16, Math.floor(size)) : 16;
   const pixel = 1 / s;
   const bgTop = hexToRgb('#0b1524');
   const bgBottom = hexToRgb('#060a10');
