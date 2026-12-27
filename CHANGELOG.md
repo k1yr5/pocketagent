@@ -12,6 +12,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `RateLimiter` now treats non-finite `max` / `windowMs` (`NaN`, `Infinity`) as the minimum
+  1 request per 1 s window. Before, a NaN option made `allowed` false forever and returned
+  `NaN` for `remaining` and `retryAfterSec`, which also leaked `NaN` into the rate-limit
+  headers. The suite is now 70 tests.
 - Session names (`POST /api/sessions` `name`, `--agent` custom labels) are now capped without
   cutting an emoji or other astral character in half. `sanitizeSessionName` and `customLabel`
   sliced at 80 / 24 UTF-16 code units, so a name with an emoji across that boundary ended in a
