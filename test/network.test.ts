@@ -31,10 +31,24 @@ test('isTailscaleIp accepts the 100.64.0.0/10 range and nothing next to it', () 
     '100.64.0',
     '100.64.0.1.5',
     '100.64.0.01',
+    '100.64.0.1\n',
+    '100.64.0.1\r',
+    '100.64.0.1\r\n',
+    '100.64.0.1\u2028',
   ]) {
     assert.equal(isTailscaleIp(bad), false, `isTailscaleIp(${JSON.stringify(bad)})`);
+    assert.equal(isPrivateLanIp(bad), false, `isPrivateLanIp(${JSON.stringify(bad)})`);
   }
   assert.equal(isTailscaleIp('100.64.0.255'), true);
+});
+
+test('trailing line terminators do not turn arbitrary IPs into private or Tailscale hosts', () => {
+  assert.equal(isPrivateLanIp('10.0.0.1'), true);
+  assert.equal(isPrivateLanIp('10.0.0.1\n'), false);
+  assert.equal(isPrivateLanIp('192.168.1.20\r'), false);
+  assert.equal(isTailscaleIp('100.64.0.1'), true);
+  assert.equal(isTailscaleIp('100.64.0.1\n'), false);
+  assert.equal(isTailscaleIp('100.64.0.1\u2028'), false);
 });
 
 test('isPrivateLanIp matches the RFC 1918 ranges only', () => {

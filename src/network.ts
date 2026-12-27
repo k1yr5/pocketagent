@@ -32,7 +32,9 @@ function parseIpv4Octets(ip: string): number[] | null {
   if (parts.length !== 4) return null;
   const octets: number[] = [];
   for (const part of parts) {
-    if (!/^(?:0|[1-9]\d{0,2})$/.test(part)) return null;
+    // `$` alone also matches before a trailing line terminator, so require the
+    // true end of the string to reject values such as "100.64.0.1\n".
+    if (!/^(?:0|[1-9][0-9]{0,2})$(?![\s\S])/.test(part)) return null;
     const value = Number(part);
     if (value > 255) return null;
     octets.push(value);
