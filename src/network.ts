@@ -139,9 +139,19 @@ export function buildAccessUrls(options: BuildAccessUrlsOptions): AccessUrls {
   const withToken = (base: string): string =>
     `${base.replace(/\/+$/, '')}/?token=${encodeURIComponent(token)}`;
 
+  const wildcardBind = isWildcardHost(bindHost);
+  const loopbackBind = isLoopbackHost(bindHost);
+  // A server bound to a specific loopback address (127.0.0.2, ::1) only
+  // answers on that address, so its local URL must use it instead of
+  // 127.0.0.1. Plain localhost / 127.0.0.1 keep the friendly localhost base.
+  const normalizedBind = normalizeHostLiteral(bindHost);
+  const specificLoopback =
+    loopbackBind && normalizedBind !== 'localhost' && normalizedBind !== '127.0.0.1'
+      ? `http://${formatHostForUrl(normalizedBind)}:${port}`
+      : null;
   const localBase =
-    isWildcardHost(bindHost) || isLoopbackHost(bindHost)
-      ? `http://127.0.0.1:${port}`
+    wildcardBind || loopbackBind
+      ? (specificLoopback ?? `http://127.0.0.1:${port}`)
       : `http://${formatHostForUrl(bindHost)}:${port}`;
 
   if (options.publicUrl && options.publicUrl.trim() !== '') {
@@ -152,14 +162,14 @@ export function buildAccessUrls(options: BuildAccessUrlsOptions): AccessUrls {
       primaryUrl: url,
       urls: [url],
       phoneReachable: true,
-      loopback: isLoopbackHost(bindHost),
+      loopback: loopbackBind,
     };
   }
 
   let bases: string[] = [];
   let phoneReachable = false;
 
-  if (isWildcardHost(bindHost)) {
+  if (wildcardBind) {
     const nets = listNetworkAddresses(port);
     bases = nets.map((n) => n.url);
     if (bases.length === 0) {
@@ -168,12 +178,12 @@ export function buildAccessUrls(options: BuildAccessUrlsOptions): AccessUrls {
       bases.push(`http://localhost:${port}`);
       phoneReachable = true;
     }
-  } else if (isLoopbackHost(bindHost)) {
-    bases = [`http://localhost:${port}`];
+  } else if (loopbackBind) {
+    bases = [specificLoopback ?? `http://localhost:${port}`];
     phoneReachable = false;
   } else {
     bases = [`http://${formatHostForUrl(bindHost)}:${port}`, `http://localhost:${port}`];
-    phoneReachable = !isLoopbackHost(bindHost);
+    phoneReachable = true;
   }
 
   const urls = Array.from(new Set(bases)).map(withToken);
@@ -183,7 +193,7 @@ export function buildAccessUrls(options: BuildAccessUrlsOptions): AccessUrls {
     primaryUrl,
     urls,
     phoneReachable,
-    loopback: isLoopbackHost(bindHost),
+    loopback: loopbackBind,
   };
   if (!phoneReachable) {
     result.note =

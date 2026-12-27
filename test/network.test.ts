@@ -90,11 +90,27 @@ test('loopback and wildcard detection covers the whole 127/8 block and bracketed
   assert.equal(isWildcardHost('0:0:0:0:0:0:0:0'), true);
   assert.equal(isWildcardHost('[::1]'), false);
 
+  // The server only listens on the bound loopback address, so pairing URLs
+  // must use 127.0.0.2 here; localhost / 127.0.0.1 would not connect.
   const access = buildAccessUrls({ bindHost: '127.0.0.2', port: 8787, token: 't' });
-  assert.deepEqual(access.urls, ['http://localhost:8787/?token=t']);
+  assert.equal(access.localUrl, 'http://127.0.0.2:8787');
+  assert.deepEqual(access.urls, ['http://127.0.0.2:8787/?token=t']);
+  assert.equal(access.primaryUrl, 'http://127.0.0.2:8787/?token=t');
   assert.equal(access.phoneReachable, false);
   assert.equal(access.loopback, true);
   assert.match(access.note ?? '', /Phones cannot reach/);
+
+  const v6 = buildAccessUrls({ bindHost: '::1', port: 8787, token: 't' });
+  assert.equal(v6.localUrl, 'http://[::1]:8787');
+  assert.deepEqual(v6.urls, ['http://[::1]:8787/?token=t']);
+  const v6b = buildAccessUrls({ bindHost: '[::1]', port: 8787, token: 't' });
+  assert.deepEqual(v6b.urls, ['http://[::1]:8787/?token=t']);
+
+  // 127.0.0.1 and localhost keep the friendly localhost pairing URL.
+  const v4 = buildAccessUrls({ bindHost: '127.0.0.1', port: 8787, token: 't' });
+  assert.deepEqual(v4.urls, ['http://localhost:8787/?token=t']);
+  const named = buildAccessUrls({ bindHost: 'localhost', port: 8787, token: 't' });
+  assert.deepEqual(named.urls, ['http://localhost:8787/?token=t']);
 });
 
 test('normalizePublicUrl adds a scheme and strips trailing slashes', () => {

@@ -12,6 +12,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `buildAccessUrls` now builds the local and pairing URLs from the bound loopback
+  address when the server listens on a specific one (`--bind 127.0.0.2`, `::1`,
+  `[::1]`). It used to emit `localhost` / `127.0.0.1` URLs, which the server was
+  not listening on; `127.0.0.1` and `localhost` keep the friendly `localhost`
+  pairing URL. The suite stays at 70 tests.
 - `RateLimiter` now treats non-finite `max` / `windowMs` (`NaN`, `Infinity`) as the minimum
   1 request per 1 s window. Before, a NaN option made `allowed` false forever and returned
   `NaN` for `remaining` and `retryAfterSec`, which also leaked `NaN` into the rate-limit
