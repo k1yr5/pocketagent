@@ -26,8 +26,17 @@ export class RateLimiter {
     if (this.buckets.size > 2048) this.prune(now);
     let bucket = this.buckets.get(key);
     if (!bucket || bucket.resetAt <= now) {
+      // Re-insert refreshed windows so Map order tracks reset order, then
+      // evict the oldest live windows when a flood of distinct keys keeps
+      // every entry unexpired. Without this cap the map grows without bound.
+      this.buckets.delete(key);
       bucket = { count: 0, resetAt: now + this.windowMs };
       this.buckets.set(key, bucket);
+      while (this.buckets.size > 2048) {
+        const oldest = this.buckets.keys().next().value;
+        if (oldest === undefined) break;
+        this.buckets.delete(oldest);
+      }
     }
     bucket.count += 1;
     return {

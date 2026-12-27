@@ -62,3 +62,14 @@ test('RateLimiter prunes expired buckets when the key map grows past 2048', () =
   assert.equal(result.remaining, 0);
   assert.equal(result.resetAt, 6000);
 });
+
+test('RateLimiter caps live buckets when many distinct keys arrive inside one window', () => {
+  const limiter = new RateLimiter(1, 60_000);
+  for (let i = 0; i < 5000; i++) {
+    assert.equal(limiter.consume(`ip-${i}`, 0).allowed, true);
+  }
+  const buckets = (limiter as unknown as { buckets: Map<string, unknown> }).buckets;
+  assert.equal(buckets.size, 2048);
+  // The most recent key is still limited by its live bucket, not reset.
+  assert.equal(limiter.consume('ip-4999', 1).allowed, false);
+});
