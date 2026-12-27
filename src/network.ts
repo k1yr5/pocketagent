@@ -103,7 +103,15 @@ export function isLoopbackHost(host: string): boolean {
 
 export function isWildcardHost(host: string): boolean {
   const h = normalizeHostLiteral(host);
-  return h === '' || h === '0.0.0.0' || h === '::' || /^0+(?::0+){7}$/.test(h);
+  if (h === '' || h === '0.0.0.0') return true;
+  if (!h.includes(':')) return false;
+  try {
+    // WHATWG URL canonicalises every IPv6 unspecified spelling (::, ::0, 0::,
+    // uncompressed zero hextets) to [::], so none of them look like a real host.
+    return new URL(`http://[${h}]/`).hostname === '[::]';
+  } catch {
+    return false;
+  }
 }
 
 function formatHostForUrl(host: string): string {
