@@ -98,13 +98,15 @@ test('loopback and wildcard detection covers the whole 127/8 block and bracketed
   assert.equal(access.primaryUrl, 'http://127.0.0.2:8787/?token=t');
   assert.equal(access.phoneReachable, false);
   assert.equal(access.loopback, true);
-  assert.match(access.note ?? '', /Phones cannot reach/);
+  assert.match(access.note ?? '', /Phones cannot reach 127\.0\.0\.2\./);
 
   const v6 = buildAccessUrls({ bindHost: '::1', port: 8787, token: 't' });
   assert.equal(v6.localUrl, 'http://[::1]:8787');
   assert.deepEqual(v6.urls, ['http://[::1]:8787/?token=t']);
+  assert.match(v6.note ?? '', /Phones cannot reach \[::1\]\./);
   const v6b = buildAccessUrls({ bindHost: '[::1]', port: 8787, token: 't' });
   assert.deepEqual(v6b.urls, ['http://[::1]:8787/?token=t']);
+  assert.match(v6b.note ?? '', /Phones cannot reach \[::1\]\./);
 
   // 127.0.0.1 and localhost keep the friendly localhost pairing URL.
   const v4 = buildAccessUrls({ bindHost: '127.0.0.1', port: 8787, token: 't' });

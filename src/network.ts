@@ -196,8 +196,12 @@ export function buildAccessUrls(options: BuildAccessUrlsOptions): AccessUrls {
     loopback: loopbackBind,
   };
   if (!phoneReachable) {
+    // Name the address the server actually listens on. Binding 127.0.0.2 or
+    // ::1 means phones cannot reach that address, not 127.0.0.1.
+    const shownHost =
+      loopbackBind && normalizedBind !== 'localhost' ? formatHostForUrl(normalizedBind) : '127.0.0.1';
     result.note =
-      'Phones cannot reach 127.0.0.1. Re-run with --host (LAN) or --public-url https://… (Tailscale Serve).';
+      `Phones cannot reach ${shownHost}. Re-run with --host (LAN) or --public-url https://… (Tailscale Serve).`;
   }
   return result;
 }
