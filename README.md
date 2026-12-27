@@ -7,7 +7,7 @@
     <a href="#quickstart"><img src="https://img.shields.io/badge/node-20%2B-3c873a?style=flat-square&logo=node.js&logoColor=white" alt="Node 20+"></a>
     <img src="https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript strict">
     <img src="https://img.shields.io/badge/runtime%20deps-1%20(qrcode--terminal)-5eead4?style=flat-square" alt="One runtime dependency">
-    <img src="https://img.shields.io/badge/tests-89%20passing-4ade80?style=flat-square" alt="Tests">
+    <img src="https://img.shields.io/badge/tests-91%20passing-4ade80?style=flat-square" alt="Tests">
     <img src="https://img.shields.io/badge/PWA-installable-5a0fc8?style=flat-square" alt="Installable PWA">
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT license"></a>
   </p>
@@ -363,7 +363,7 @@ npm test             # builds, then runs node:test on dist/test/*.test.js
 node dist/src/cli.js serve --agent sim
 ```
 
-**Tests — 89 passing on Node 26 / Windows, run via `npm test`:**
+**Tests - 91 passing on Node 26 / Windows, run via `npm test`:**
 
 | File | Covers |
 |---|---|
@@ -379,6 +379,7 @@ node dist/src/cli.js serve --agent sim
 | `test/cli.test.ts` | `--help`, `--version`, usage errors, `doctor`, `pair`/`sessions` offline and against a live server, stale state, spawned `serve` process smoke. |
 | `test/rate-limit.test.ts` | `RateLimiter` on its own: limit + retry hint, window rollover, per-key buckets and `reset()`, option sanitising for NaN/Infinity/fractional values, expired-bucket pruning past 2048 keys. |
 | `test/state.test.ts` | `expandHome` prefix handling, `findStateDir` walking up to the nearest `.pocketagent` directory (skipping a same-named file) and its fallback, server state write/read round trip, null for missing/corrupt/incomplete state files, and `removeServerState` pid/token matching. |
+| `test/qr.test.ts` | `renderQr` half-block QR output (non-empty, trailing whitespace trimmed, different payloads give different codes) and `indentLines` prefixing every line including empty ones. |
 
 **Not covered by automated tests (verify on your setup):** vendor CLIs (`claude`, `codex`, `opencode`, `gemini`) end to end, real mobile browsers/PWA installation and offline behavior, real Tailscale Serve TLS, and POSIX process-group kill on Linux/macOS (the suite runs on Windows and Linux in CI; interactive bot tests exercise the platform-specific kill path). See [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to add agent profiles and tests.
 
