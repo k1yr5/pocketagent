@@ -7,7 +7,7 @@ By participating you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 ## Quick setup
 
 ```sh
-git clone <this repo> && cd pocketagent
+git clone https://github.com/k1yr5/pocketagent.git && cd pocketagent
 npm install
 npm run build
 npm test            # builds, then runs node:test on dist/test/*.test.js
