@@ -12,6 +12,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Session names (`POST /api/sessions` `name`, `--agent` custom labels) are now capped without
+  cutting an emoji or other astral character in half. `sanitizeSessionName` and `customLabel`
+  sliced at 80 / 24 UTF-16 code units, so a name with an emoji across that boundary ended in a
+  lone high surrogate (U+FFFD in the dashboard, in `pocketagent sessions` and in the saved
+  metadata). Both now use `truncateCodeUnits`, which drops the pair whole; ASCII names are
+  unchanged. The suite is now 64 tests.
 - `isLoopbackHost` only recognised `127.0.0.1`, so `--bind 127.0.0.2` (or `[::1]`, `0:0:0:0:0:0:0:1`, `::ffff:127.0.0.2`) was treated as a LAN address: the QR code pointed phones at a loopback-only URL and the "Phones cannot reach 127.0.0.1" note was dropped. Loopback detection now covers the whole 127.0.0.0/8 range and those IPv6 forms, and `isWildcardHost` accepts bracketed or expanded `::`.
 - Agent names that also exist on `Object.prototype` (`--agent constructor`, `--agent __proto__`) now resolve as ordinary custom commands. They used to match inherited properties of `KNOWN_PROFILES` and crash with `TypeError: knownEntry.args is not iterable`.
 - `truncateDiff` no longer splits a multi-byte UTF-8 character at the byte cap. On a long line without a newline, a cut that landed inside a character left a stray U+FFFD replacement character at the end of the truncated diff; the partial sequence is now dropped whole.

@@ -684,3 +684,26 @@ test('persisted metadata ids are validated and cannot escape the sessions direct
     rmDir(dir);
   }
 });
+
+test('session names are capped at 80 units without splitting an emoji', async () => {
+  const dir = makeTempDir();
+  const mgr = simManager(dir);
+  try {
+    const rocket = '\u{1F680}';
+    const lone = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/;
+    // Unit 80 would be the high surrogate of the rocket (emoji occupies units 80-81).
+    const snapshot = mgr.createSession({ name: `${'a'.repeat(79)}${rocket}zzz` });
+    assert.equal(snapshot.name, 'a'.repeat(79));
+    assert.ok(!lone.test(snapshot.name));
+    assert.equal(JSON.parse(JSON.stringify({ name: snapshot.name })).name, snapshot.name);
+
+    // A name whose emoji fits under the cap keeps it whole, and the default name is untouched.
+    const kept = mgr.createSession({ name: `${'b'.repeat(78)}${rocket}` });
+    assert.equal(kept.name, `${'b'.repeat(78)}${rocket}`);
+    const plain = mgr.createSession({ name: '  plain  name  ' });
+    assert.equal(plain.name, 'plain name');
+  } finally {
+    await mgr.close();
+    rmDir(dir);
+  }
+});

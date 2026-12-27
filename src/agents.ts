@@ -148,10 +148,24 @@ export function buildWindowsCommandLine(command: string, args: string[]): string
   return [command, ...args].map(quoteWindowsArg).join(' ');
 }
 
+/**
+ * Cut `value` to at most `max` UTF-16 code units without leaving half a
+ * surrogate pair. A cut that lands between the two halves of an emoji or other
+ * astral character drops that character whole.
+ */
+export function truncateCodeUnits(value: string, max: number): string {
+  if (value.length <= max) return value;
+  let end = Math.max(0, Math.floor(max));
+  const last = value.charCodeAt(end - 1);
+  const next = value.charCodeAt(end);
+  if (end > 0 && last >= 0xd800 && last <= 0xdbff && next >= 0xdc00 && next <= 0xdfff) end -= 1;
+  return value.slice(0, end);
+}
+
 function customLabel(tokens: string[]): string {
   const first = tokens[0] ?? 'custom';
   const base = path.basename(first).replace(/\.(exe|cmd|bat|com|mjs|cjs|js|ts|sh|py)$/i, '');
-  return (base || 'custom').slice(0, 24);
+  return truncateCodeUnits(base || 'custom', 24);
 }
 
 /** Resolves an agent name or arbitrary command line into an execution profile. */

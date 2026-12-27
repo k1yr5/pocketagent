@@ -5,6 +5,7 @@ import {
   parseCommandLine,
   quoteWindowsArg,
   resolveAgentProfile,
+  truncateCodeUnits,
 } from '../src/agents.js';
 import { PocketAgentError } from '../src/errors.js';
 
@@ -112,4 +113,26 @@ test('resolveAgentProfile does not treat Object.prototype names as known agents'
   assert.equal(proto.command, '__proto__');
   assert.equal(proto.mode, 'interactive');
   assert.equal(proto.label, '__proto__');
+});
+
+test('truncateCodeUnits and custom agent labels never split a surrogate pair', () => {
+  const rocket = '\u{1F680}';
+  const lone = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/;
+  assert.equal(truncateCodeUnits('plain text', 40), 'plain text');
+  assert.equal(truncateCodeUnits('plain text', 5), 'plain');
+  assert.equal(truncateCodeUnits('plain', 0), '');
+
+  // Unit 24 would be the high surrogate of the rocket (emoji occupies units 24-25).
+  const cutInsidePair = 'a'.repeat(23) + rocket + 'tail';
+  assert.equal(truncateCodeUnits(cutInsidePair, 24), 'a'.repeat(23));
+  assert.equal(truncateCodeUnits(cutInsidePair, 25), 'a'.repeat(23) + rocket);
+  assert.ok(!lone.test(truncateCodeUnits(cutInsidePair, 24)));
+
+  // A binary name with an emoji at the 24-unit label cap used to end the label with a lone high surrogate.
+  const profile = resolveAgentProfile(`${'x'.repeat(23)}${rocket}tool --flag`);
+  assert.equal(profile.kind, 'custom');
+  assert.equal(profile.label, 'x'.repeat(23));
+  assert.ok(!lone.test(profile.label));
+  assert.equal(resolveAgentProfile('x'.repeat(23) + rocket + 'tool').label, 'x'.repeat(23));
+  assert.equal(resolveAgentProfile('x'.repeat(22) + rocket + 'tool').label, 'x'.repeat(22) + rocket);
 });
