@@ -383,7 +383,7 @@ export function ansiToHtml(input: string): string {
       }
       continue;
     }
-    if (c === BEL || c === 0x00 || (c < 0x20 && c !== 0x09 && c !== 0x0a && c !== 0x0d)) {
+    if (c === BEL || c === 0x00 || c === 0x7f || (c >= 0x80 && c <= 0x9f) || (c < 0x20 && c !== 0x09 && c !== 0x0a && c !== 0x0d)) {
       i += 1;
       continue;
     }
