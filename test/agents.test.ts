@@ -136,3 +136,24 @@ test('truncateCodeUnits and custom agent labels never split a surrogate pair', (
   assert.equal(resolveAgentProfile('x'.repeat(23) + rocket + 'tool').label, 'x'.repeat(23));
   assert.equal(resolveAgentProfile('x'.repeat(22) + rocket + 'tool').label, 'x'.repeat(22) + rocket);
 });
+
+test('parseCommandLine applies backslash escapes differently outside, inside double and inside single quotes', () => {
+  // Outside quotes a backslash escapes a single quote, and a trailing lone backslash is kept.
+  assert.deepEqual(parseCommandLine("tool it\\'s fine"), ['tool', "it's", 'fine']);
+  assert.deepEqual(parseCommandLine('bot \\'), ['bot', '\\']);
+  // Inside double quotes only \" and \\ are unescaped; other backslashes stay literal.
+  assert.deepEqual(parseCommandLine('tool "a\\\\b" "c\\ d"'), ['tool', 'a\\b', 'c\\ d']);
+  // Inside single quotes every backslash is literal and cannot escape anything.
+  assert.deepEqual(parseCommandLine("tool 'a\\b'"), ['tool', 'a\\b']);
+  // Any whitespace separates tokens, including tabs and newlines.
+  assert.deepEqual(parseCommandLine('one\ttwo\nthree'), ['one', 'two', 'three']);
+  assert.throws(
+    () => parseCommandLine("bot 'unterminated"),
+    (err: unknown) => err instanceof PocketAgentError && err.statusCode === 400 && err.code === 'invalid_agent',
+  );
+});
+
+test('quoteWindowsArg doubles backslashes that precede an embedded quote', () => {
+  assert.equal(quoteWindowsArg('say \\"hi\\"'), '"say \\\\\\"hi\\\\\\""');
+  assert.equal(quoteWindowsArg('C:\\dir with space\\'), '"C:\\dir with space\\\\"');
+});
