@@ -224,6 +224,34 @@ test('buildAccessUrls uses a public URL as the only primary pairing URL', () => 
   assert.equal(access.note, undefined);
 });
 
+test('buildAccessUrls keeps a public URL path and encodes tokens on it', () => {
+  const path = buildAccessUrls({
+    bindHost: '127.0.0.1',
+    port: 8787,
+    token: 'tok en/+',
+    publicUrl: 'mybox.tailnet.ts.net/panel///',
+  });
+  assert.equal(path.localUrl, 'http://127.0.0.1:8787');
+  assert.deepEqual(path.urls, ['http://mybox.tailnet.ts.net/panel/?token=tok%20en%2F%2B']);
+  assert.equal(path.primaryUrl, path.urls[0]);
+  assert.equal(path.phoneReachable, true);
+  assert.equal(path.loopback, true);
+  assert.equal(path.note, undefined);
+
+  // A public URL with a path and trailing slashes is the only pairing URL,
+  // and the token is percent-encoded once on the appended slash.
+  const explicit = buildAccessUrls({
+    bindHost: '::1',
+    port: 9000,
+    token: 'a b',
+    publicUrl: '  https://mybox.tailnet.ts.net/sub/  ',
+  });
+  assert.equal(explicit.localUrl, 'http://[::1]:9000');
+  assert.deepEqual(explicit.urls, ['https://mybox.tailnet.ts.net/sub/?token=a%20b']);
+  assert.equal(explicit.phoneReachable, true);
+  assert.equal(explicit.loopback, true);
+});
+
 test('buildAccessUrls on a wildcard bind still lists localhost last', () => {
   const access = buildAccessUrls({ bindHost: '0.0.0.0', port: 9000, token: 't' });
   assert.ok(access.urls.length >= 1);
