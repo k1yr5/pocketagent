@@ -123,3 +123,18 @@ test('dirnameSafe returns the parent directory of a file path', () => {
   assert.equal(dirnameSafe(file), path.join('some', 'nested', 'dir'));
   assert.equal(dirnameSafe(path.join('root.txt')), '.');
 });
+
+test('writeFileAtomicSync rethrows the original error when both the rename and the fallback write fail', (t) => {
+  const dir = tempDir(t);
+  const missingParent = path.join(dir, 'no-such-dir');
+  const target = path.join(missingParent, 'state.json');
+
+  assert.throws(
+    () => writeFileAtomicSync(target, 'payload', 0o600),
+    (err: NodeJS.ErrnoException) => err.code === 'ENOENT',
+    'the first failure (temp write) must surface, not the fallback failure',
+  );
+  // Neither the fallback file nor a stray temp file may be left behind.
+  assert.equal(fs.existsSync(missingParent), false);
+  assert.deepEqual(fs.readdirSync(dir), []);
+});
