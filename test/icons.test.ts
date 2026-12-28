@@ -90,3 +90,35 @@ test('ICON_SVG is a self-contained SVG', () => {
   assert.ok(ICON_SVG.includes('viewBox="0 0 64 64"'));
   assert.ok(ICON_SVG.endsWith('</svg>'));
 });
+
+function crc32(bytes: Buffer): number {
+  let crc = 0xffffffff;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit += 1) {
+      crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1;
+    }
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+test('createIconPng floors fractional sizes above the floor and writes valid CRC32 for every chunk', () => {
+  const png = createIconPng(37.8);
+  const info = parsePng(png);
+  assert.equal(info.width, 37);
+  assert.equal(info.height, 37);
+  assert.equal(info.bitDepth, 8);
+  assert.equal(info.colorType, 6);
+  assert.equal(zlib.inflateSync(info.idat).length, (37 * 4 + 1) * 37);
+
+  let offset = 8;
+  while (offset < png.length) {
+    const length = png.readUInt32BE(offset);
+    const type = png.subarray(offset + 4, offset + 8).toString('ascii');
+    const body = png.subarray(offset + 4, offset + 8 + length);
+    const stored = png.readUInt32BE(offset + 8 + length);
+    assert.equal(crc32(body), stored, `${type} chunk CRC must match its type and data`);
+    offset += 12 + length;
+  }
+  assert.equal(offset, png.length, 'chunk lengths must tile the whole PNG');
+});
