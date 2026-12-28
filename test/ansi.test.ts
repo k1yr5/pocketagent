@@ -99,3 +99,45 @@ test('stripAnsi and ansiToHtml drop 8-bit OSC, DCS, SOS, PM and APC strings', ()
     '<span style="color:#f87171">red</span><span style="color:#f87171">still</span>');
   assert.equal(ansiToHtml('\x9f<b>hidden</b>\x9cshown'), 'shown');
 });
+
+test('ansiToHtml swaps explicit colors for inverse video and restores them when inverse is turned off', () => {
+  assert.equal(
+    ansiToHtml('\x1b[31;44;7mswap\x1b[27m plain'),
+    '<span style="color:#1e3a8a;background-color:#f87171">swap</span><span style="color:#f87171;background-color:#1e3a8a"> plain</span>',
+  );
+  // Inverse without explicit colors falls back to the default dark/light pair.
+  assert.equal(
+    ansiToHtml('\x1b[7monly\x1b[27m'),
+    '<span style="color:#0b0f14;background-color:#e5e7eb">only</span>',
+  );
+});
+
+test('ansiToHtml renders SGR 8 hidden text as transparent and 28 restores it', () => {
+  assert.equal(
+    ansiToHtml('\x1b[8msecret\x1b[28m shown'),
+    '<span style="color:transparent">secret</span> shown',
+  );
+});
+
+test('ansiToHtml clears italic, underline and strike with 23, 24 and 29 while keeping the other attributes', () => {
+  assert.equal(
+    ansiToHtml('\x1b[3;4;9mstyled\x1b[23;24;29m plain'),
+    '<span style="font-style:italic;text-decoration:underline line-through">styled</span> plain',
+  );
+  assert.equal(ansiToHtml('\x1b[1;2mboth\x1b[22m plain'), '<span style="font-weight:700;opacity:.65">both</span> plain');
+});
+
+test('xterm256ToHex handles palette boundaries, floors fractional indexes and rejects out-of-range input', () => {
+  assert.equal(xterm256ToHex(0), '#6b7280');
+  assert.equal(xterm256ToHex(7), '#e5e7eb');
+  assert.equal(xterm256ToHex(8), '#9ca3af');
+  assert.equal(xterm256ToHex(15), '#ffffff');
+  assert.equal(xterm256ToHex(16), '#000000');
+  assert.equal(xterm256ToHex(196.9), '#ff0000');
+  assert.equal(xterm256ToHex(231), '#ffffff');
+  assert.equal(xterm256ToHex(232), '#080808');
+  assert.equal(xterm256ToHex(255), '#eeeeee');
+  for (const bad of [-0.5, -1, 256, 1000, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+    assert.equal(xterm256ToHex(bad), undefined, `index ${String(bad)} should not map to a color`);
+  }
+});
