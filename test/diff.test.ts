@@ -83,6 +83,29 @@ test('truncateDiff does not split a multi-byte UTF-8 character at the byte cap',
   assert.equal(exact.diff.split('\n... (diff truncated')[0] ?? '', 'é'.repeat(10));
 });
 
+test('truncateDiff leaves input untouched at the exact byte cap', () => {
+  const ascii = 'abc\ndef';
+  assert.deepEqual(truncateDiff(ascii, Buffer.byteLength(ascii)), { diff: ascii, truncated: false });
+  const multibyte = '€€€';
+  assert.deepEqual(truncateDiff(multibyte, 9), { diff: multibyte, truncated: false });
+  // One byte under the cap forces truncation with no partial character kept.
+  const short = truncateDiff(multibyte, 8);
+  assert.equal(short.truncated, true);
+  assert.equal(short.diff.split('\n... (diff truncated')[0] ?? '', '€€');
+});
+
+test('countDiffFiles only counts lines that start with the diff header', () => {
+  const diff = [
+    'diff --git a/one.txt b/one.txt',
+    ' text diff --git a/not.txt b/not.txt',
+    'diff --git',
+    '+diff --git a/added.txt b/added.txt',
+    'diff --git a/two.txt b/two.txt',
+  ].join('\n');
+  assert.equal(countDiffFiles(diff), 2);
+  assert.equal(countDiffFiles(''), 0);
+});
+
 test('git repositories return real git diff (clean, modified, staged)', (t) => {
   if (!gitAvailable()) {
     t.skip('git is not installed');
