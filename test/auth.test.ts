@@ -29,6 +29,15 @@ test('extractToken does not return an empty token for a blank bearer header', ()
   assert.equal(extractToken({}, new URL('http://127.0.0.1/?token=')), null);
 });
 
+test('extractToken ignores array-valued authorization headers and falls back to the query token', () => {
+  // Node types allow repeated Authorization headers as string[]; they must not
+  // be stringified or treated as a bearer token.
+  const withQuery = new URL('http://127.0.0.1:8765/?token=query-token');
+  assert.equal(extractToken({ authorization: ['Bearer header-token'] }, withQuery), 'query-token');
+  assert.equal(extractToken({ authorization: ['Bearer header-token'] }, new URL('http://127.0.0.1:8765/')), null);
+  assert.equal(extractToken({ authorization: [] }, withQuery), 'query-token');
+});
+
 test('maskToken never reveals short tokens and keeps four edge characters for long ones', () => {
   assert.equal(maskToken(''), '••••');
   assert.equal(maskToken('12345678'), '••••');
