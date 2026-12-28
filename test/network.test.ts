@@ -280,3 +280,33 @@ test('RateLimiter falls back to minimums for non-finite max or window', () => {
   assert.equal(r.resetAt, 2_000);
   assert.equal(r.retryAfterSec, 1);
 });
+
+test('normalizePublicUrl keeps explicit schemes and paths while trimming only trailing slashes', () => {
+  assert.equal(normalizePublicUrl('mybox.tailnet.ts.net:8787/frame/'), 'http://mybox.tailnet.ts.net:8787/frame');
+  assert.equal(normalizePublicUrl('HTTPS://MyBox.ts.net/'), 'HTTPS://MyBox.ts.net');
+  assert.equal(normalizePublicUrl('ftp://files.example.com/inbox/'), 'ftp://files.example.com/inbox');
+  assert.equal(normalizePublicUrl('mybox.ts.net///'), 'http://mybox.ts.net');
+});
+
+test('buildAccessUrls advertises a concrete LAN bind host first and localhost second without a warning', () => {
+  const access = buildAccessUrls({ bindHost: '192.168.1.50', port: 8787, token: 'abc123' });
+  assert.equal(access.localUrl, 'http://192.168.1.50:8787');
+  assert.deepEqual(access.urls, ['http://192.168.1.50:8787/?token=abc123', 'http://localhost:8787/?token=abc123']);
+  assert.equal(access.primaryUrl, 'http://192.168.1.50:8787/?token=abc123');
+  assert.equal(access.phoneReachable, true);
+  assert.equal(access.loopback, false);
+  assert.equal(access.note, undefined);
+});
+
+test('buildAccessUrls brackets a concrete IPv6 bind host and treats a blank public URL as absent', () => {
+  const v6 = buildAccessUrls({ bindHost: '2001:db8::5', port: 8787, token: 't' });
+  assert.equal(v6.localUrl, 'http://[2001:db8::5]:8787');
+  assert.deepEqual(v6.urls, ['http://[2001:db8::5]:8787/?token=t', 'http://localhost:8787/?token=t']);
+  assert.equal(v6.phoneReachable, true);
+  assert.equal(v6.note, undefined);
+
+  const blank = buildAccessUrls({ bindHost: '127.0.0.1', port: 8787, token: 't', publicUrl: '   ' });
+  assert.deepEqual(blank.urls, ['http://localhost:8787/?token=t']);
+  assert.equal(blank.phoneReachable, false);
+  assert.match(blank.note ?? '', /Phones cannot reach 127\.0\.0\.1/);
+});
