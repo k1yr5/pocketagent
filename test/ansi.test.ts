@@ -141,3 +141,14 @@ test('xterm256ToHex handles palette boundaries, floors fractional indexes and re
     assert.equal(xterm256ToHex(bad), undefined, `index ${String(bad)} should not map to a color`);
   }
 });
+
+test('ansiToHtml drops DEL and stray C1 controls that are not escape introducers', () => {
+  const raw = ['a', String.fromCharCode(0x7f), 'b', String.fromCharCode(0x85), 'c', String.fromCharCode(0x9c), 'd', String.fromCharCode(0x91), 'e'].join('');
+  assert.equal(ansiToHtml(raw), 'abcde');
+  // SGR styling and allowed whitespace survive while the control bytes do not.
+  assert.equal(
+    ansiToHtml(String.fromCharCode(0x1b) + '[31mred' + String.fromCharCode(0x7f) + '\t' + String.fromCharCode(0x9b) + '0m'),
+    '<span style="color:#f87171">red' + String.fromCharCode(9) + '</span>',
+  );
+  assert.equal(ansiToHtml(String.fromCharCode(0x9c) + String.fromCharCode(0x9f)), '');
+});
