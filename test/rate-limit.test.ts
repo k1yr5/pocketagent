@@ -73,3 +73,36 @@ test('RateLimiter caps live buckets when many distinct keys arrive inside one wi
   // The most recent key is still limited by its live bucket, not reset.
   assert.equal(limiter.consume('ip-4999', 1).allowed, false);
 });
+
+test('RateLimiter refreshes an expired key to the newest position so live buckets are evicted first', () => {
+  const limiter = new RateLimiter(1, 60_000);
+  const buckets = (limiter as unknown as { buckets: Map<string, { count: number; resetAt: number }> }).buckets;
+  // ip-0 opens its window at t=0 (resets at 60s); the rest open later (reset at 110s).
+  assert.equal(limiter.consume('ip-0', 0).allowed, true);
+  for (let i = 1; i < 2048; i++) {
+    assert.equal(limiter.consume(`ip-${i}`, 50_000).allowed, true);
+  }
+  assert.equal(buckets.size, 2048);
+  // t=60s: ip-0 has expired, so consuming it must move it to the end of the map.
+  const refreshed = limiter.consume('ip-0', 60_000);
+  assert.equal(refreshed.allowed, true);
+  assert.equal(refreshed.resetAt, 120_000);
+  assert.equal([...buckets.keys()].at(-1), 'ip-0');
+  // A brand new key overflows the cap and evicts the oldest *live* window (ip-1),
+  // not the freshly refreshed ip-0.
+  assert.equal(limiter.consume('ip-new', 60_000).allowed, true);
+  assert.equal(buckets.size, 2048);
+  assert.equal(buckets.has('ip-1'), false);
+  assert.equal(limiter.consume('ip-0', 60_001).allowed, false);
+  assert.equal(limiter.consume('ip-1', 60_001).allowed, true);
+});
+
+test('RateLimiter retryAfterSec rounds partial seconds up with a one-second floor', () => {
+  const limiter = new RateLimiter(5, 1500);
+  const opened = limiter.consume('ip-a', 0);
+  assert.equal(opened.retryAfterSec, 2);
+  // 500 ms left -> ceil(0.5) = 1 second.
+  assert.equal(limiter.consume('ip-a', 1_000).retryAfterSec, 1);
+  // 1 ms left must still report 1 second, never 0.
+  assert.equal(limiter.consume('ip-a', 1_499).retryAfterSec, 1);
+});
