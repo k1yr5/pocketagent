@@ -13,6 +13,9 @@ export function timingSafeTokenEqual(provided: string | null | undefined, expect
 }
 
 export function generateToken(bytes = 24): string {
+  if (!Number.isInteger(bytes) || bytes <= 0) {
+    throw new RangeError('token byte length must be a positive integer');
+  }
   return crypto.randomBytes(bytes).toString('base64url');
 }
 

@@ -44,3 +44,9 @@ test('generateToken returns distinct base64url tokens of the requested size', ()
   assert.notEqual(first, second);
   assert.equal(generateToken(6).length, 8);
 });
+
+test('generateToken rejects sizes that cannot produce a usable token', () => {
+  for (const bytes of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
+    assert.throws(() => generateToken(bytes), RangeError);
+  }
+});
